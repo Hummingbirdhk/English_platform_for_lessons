@@ -206,7 +206,7 @@ export function StudentOwnPage() {
           <p>Твой личный кабинет по английскому языку</p>
           {student ? (
             <div className="student-hero__chips">
-              <span className="level-chip">Grade {student.grade}</span>
+              {student.grade && <span className="level-chip">Grade {student.grade}</span>}
               <span className="level-chip">Уровень {student.level}</span>
               <span className="level-chip">{student.curriculum}</span>
             </div>
@@ -242,25 +242,40 @@ export function StudentOwnPage() {
           </p>
           <div className="student-own-homework-form">
             <label htmlFor="homework-date">Дата занятия</label>
-            <select
-              id="homework-date"
-              value={homeworkDate}
-              onChange={(event) => {
-                if (
-                  !dirty ||
-                  window.confirm('Есть несохранённые изменения. Перейти к другой дате?')
-                ) {
-                  selectHomeworkDate(event.target.value);
-                }
-              }}
-            >
-              <option value="">Выбрать дату занятия</option>
-              {scheduledDates.map((date) => (
-                <option key={date} value={date}>
-                  {date.split('-').reverse().join('.')}
-                </option>
-              ))}
-            </select>
+            {scheduledDates.length ? (
+              <select
+                id="homework-date"
+                value={homeworkDate}
+                onChange={(event) => {
+                  if (
+                    !dirty ||
+                    window.confirm('Есть несохранённые изменения. Перейти к другой дате?')
+                  ) {
+                    selectHomeworkDate(event.target.value);
+                  }
+                }}
+              >
+                <option value="">Выбрать дату занятия</option>
+                {scheduledDates.map((date) => (
+                  <option key={date} value={date}>
+                    {date.split('-').reverse().join('.')}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                id="homework-date"
+                type="date"
+                value={homeworkDate}
+                onChange={(event) => {
+                  if (
+                    !dirty ||
+                    window.confirm('Есть несохранённые изменения. Перейти к другой дате?')
+                  )
+                    selectHomeworkDate(event.target.value);
+                }}
+              />
+            )}
             <label htmlFor="homework-workbook">Рабочая тетрадь</label>
             <textarea
               id="homework-workbook"

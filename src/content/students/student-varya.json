@@ -1,0 +1,11 @@
+{
+  "id": "student-varya",
+  "displayName": "Варя",
+  "level": "B1–B2",
+  "curriculum": "Индивидуальная программа",
+  "currentFocus": [],
+  "completedTopics": [],
+  "revisionTopics": [],
+  "assignedMaterialIds": ["vocabulary-excel-b1-adverbs-connectors"],
+  "assignedLessonIds": ["practice-09"]
+}

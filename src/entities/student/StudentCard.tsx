@@ -18,7 +18,8 @@ export function StudentCard({ student }: { student: StudentProfile }) {
       </div>
       <h2>{student.displayName}</h2>
       <p>
-        Grade {student.grade} · {student.curriculum}
+        {student.grade ? `Grade ${student.grade} · ` : ''}
+        {student.curriculum}
       </p>
       <div className="student-focus">
         {[focus.main, focus.practice, focus.revision].filter(Boolean).join(' · ')}

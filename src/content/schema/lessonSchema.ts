@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const levelSchema = z.enum(['A1', 'A2', 'B1']);
+export const levelSchema = z.enum(['A1', 'A2', 'B1', 'B2']);
 
 const introSectionSchema = z.object({
   id: z.string().min(1),

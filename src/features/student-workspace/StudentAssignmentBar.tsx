@@ -8,14 +8,11 @@ type AssignmentMode = 'material' | 'lesson';
 export function StudentAssignmentBar({ mode, itemId }: { mode: AssignmentMode; itemId: string }) {
   const { students } = loadAllContent();
   const auth = useTeacherAuth();
-  const visibleStudents = students.filter((student) =>
-    ['student-zlata', 'student-artem'].includes(student.id),
-  );
   const [studentId, setStudentId] = useState('');
   const [message, setMessage] = useState('');
 
   function assign() {
-    const student = visibleStudents.find((item) => item.id === studentId);
+    const student = students.find((item) => item.id === studentId);
     if (!student) return;
 
     const workspace = readStudentWorkspace(student);
@@ -31,7 +28,7 @@ export function StudentAssignmentBar({ mode, itemId }: { mode: AssignmentMode; i
     window.setTimeout(() => setMessage(''), 1400);
   }
 
-  if (auth.configured && auth.status !== 'authenticated') return null;
+  if (auth.configured && auth.role !== 'teacher') return null;
 
   return (
     <section className="student-assignment-bar">
@@ -43,7 +40,7 @@ export function StudentAssignmentBar({ mode, itemId }: { mode: AssignmentMode; i
       </div>
       <select value={studentId} onChange={(event) => setStudentId(event.target.value)}>
         <option value="">Выбрать ученика</option>
-        {visibleStudents.map((student) => (
+        {students.map((student) => (
           <option key={student.id} value={student.id}>
             {student.displayName}
           </option>

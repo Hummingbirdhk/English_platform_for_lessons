@@ -331,7 +331,8 @@ function TeacherStudentDashboard({
 
           <h2>{student.displayName}</h2>
           <p>
-            Grade {student.grade} · {student.level} · {student.curriculum}
+            {student.grade ? `Grade ${student.grade} · ` : ''}
+            {student.level} · {student.curriculum}
           </p>
 
           {editingProfile ? (
@@ -642,8 +643,12 @@ export function TeacherDashboardPage() {
   const auth = useTeacherAuth();
   const order = ['student-zlata', 'student-artem'];
   const visibleStudents = students
-    .filter((student) => order.includes(student.id))
-    .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+    .slice()
+    .sort(
+      (a, b) =>
+        (order.indexOf(a.id) < 0 ? order.length : order.indexOf(a.id)) -
+        (order.indexOf(b.id) < 0 ? order.length : order.indexOf(b.id)),
+    );
 
   const [activeStudentId, setActiveStudentId] = useState(
     visibleStudents.find((student) => student.id === 'student-zlata')?.id ??
@@ -703,7 +708,8 @@ export function TeacherDashboardPage() {
                 <span>
                   <strong>{student.displayName}</strong>
                   <small>
-                    Grade {student.grade} · {student.level}
+                    {student.grade ? `Grade ${student.grade} · ` : ''}
+                    {student.level}
                   </small>
                 </span>
               </button>

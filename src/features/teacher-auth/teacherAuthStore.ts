@@ -134,12 +134,9 @@ export function useTeacherAuth() {
   }
 
   async function loginStudent(username: string, password: string) {
-    const accounts: Record<string, string> = {
-      zlata: 'zlata@students.example.com',
-      artem: 'artem@students.example.com',
-    };
-    const email = accounts[username.trim().toLowerCase()];
-    if (!email) {
+    const login = username.trim().toLowerCase();
+    const email = `${login}@students.example.com`;
+    if (!/^[a-z0-9_-]+$/.test(login)) {
       emit({
         status: 'anonymous',
         email: '',

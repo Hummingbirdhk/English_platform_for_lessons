@@ -9,10 +9,7 @@ export function StudentLoginPage() {
   const auth = useTeacherAuth();
   const navigate = useNavigate();
   const { username: personalizedUsername } = useParams();
-  const lockedUsername =
-    personalizedUsername === 'zlata' || personalizedUsername === 'artem'
-      ? personalizedUsername
-      : '';
+  const lockedUsername = personalizedUsername ?? '';
   const [username, setUsername] = useState(lockedUsername);
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);

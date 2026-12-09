@@ -4,8 +4,8 @@ import { levelSchema } from './lessonSchema';
 export const studentProfileSchema = z.object({
   id: z.string().min(1),
   displayName: z.string().min(1),
-  grade: z.literal(6),
-  level: levelSchema,
+  grade: z.number().int().positive().optional(),
+  level: levelSchema.or(z.literal('B1–B2')),
   curriculum: z.string().min(1),
   currentFocus: z.array(z.string().min(1)),
   completedTopics: z.array(z.string().min(1)),

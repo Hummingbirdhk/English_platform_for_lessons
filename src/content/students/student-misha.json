@@ -1,0 +1,11 @@
+{
+  "id": "student-misha",
+  "displayName": "Миша",
+  "level": "A2",
+  "curriculum": "Индивидуальная программа",
+  "currentFocus": [],
+  "completedTopics": [],
+  "revisionTopics": [],
+  "assignedMaterialIds": ["grammar-present-simple"],
+  "assignedLessonIds": ["present-simple-01"]
+}

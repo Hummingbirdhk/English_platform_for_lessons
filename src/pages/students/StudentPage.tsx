@@ -33,7 +33,8 @@ export function StudentPage() {
         <div>
           <h1>{student.displayName}</h1>
           <p>
-            Grade {student.grade} · {student.level} · {student.curriculum}
+            {student.grade ? `Grade ${student.grade} · ` : ''}
+            {student.level} · {student.curriculum}
           </p>
           <div className="student-hero__chips">
             {(workspace?.profileTags ?? student.currentFocus).map((topic, index) => (
