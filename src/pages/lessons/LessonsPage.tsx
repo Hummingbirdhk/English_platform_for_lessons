@@ -22,7 +22,7 @@ export function LessonsPage() {
           <article key={lesson.id} className="lesson-tile">
             <div className="lesson-tile__chips">
               <span className="level-chip">{lesson.level}</span>
-              <span className="level-chip">Grade {lesson.grade}</span>
+              {lesson.grade && <span className="level-chip">Grade {lesson.grade}</span>}
             </div>
             <h2>{lesson.title}</h2>
             <p>{lesson.topic}</p>

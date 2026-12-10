@@ -9,7 +9,7 @@ const bilingualTextSchema = z.object({
 const baseMaterialFields = {
   id: z.string().min(1),
   title: z.string().min(1),
-  grade: z.literal(6),
+  grade: z.literal(6).optional(),
   level: levelSchema,
   topic: z.string().min(1),
   tags: z.array(z.string().min(1)),
@@ -50,7 +50,7 @@ const vocabularyMaterialSchema = z.object({
         partOfSpeech: z.string().min(1).optional(),
         level: levelSchema.optional(),
         pronunciation: z.string().min(1).optional(),
-        example: bilingualTextSchema.optional(),
+        example: bilingualTextSchema.partial({ ru: true }).optional(),
         imageUrl: z.string().url().optional(),
         collocations: z.array(z.string().min(1)).optional(),
       }),

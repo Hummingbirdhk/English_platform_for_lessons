@@ -28,7 +28,8 @@ export function loadAllContent(): ContentBundle {
       (material) =>
         material.type !== 'vocabulary' ||
         material.tags.includes('A1-B1') ||
-        material.id === 'vocabulary-01-family-people',
+        material.id === 'vocabulary-01-family-people' ||
+        material.id === 'next-stop-travel',
     ),
     students: Object.values(studentModules),
   };

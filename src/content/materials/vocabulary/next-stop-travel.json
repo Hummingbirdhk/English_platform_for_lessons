@@ -1,0 +1,627 @@
+{
+  "id": "next-stop-travel",
+  "type": "vocabulary",
+  "title": "Travel Word Bank",
+  "level": "B1",
+  "topic": "Travel & adventures",
+  "tags": ["Next Stop", "travel", "путешествия"],
+  "summary": "Выражения для маршрута, слова для описания мест и примеры употребления. Запомни три сочетания: go sightseeing, go on a cruise, take a scenic train ride. Accommodation обычно употребляется без a/an.",
+  "items": [
+    {
+      "term": "go sightseeing",
+      "translation": "осматривать достопримечательности",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "We’re going sightseeing along the Thames."
+      }
+    },
+    {
+      "term": "take a river cruise",
+      "translation": "отправиться на прогулку по реке",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "We’re taking a river cruise after lunch."
+      }
+    },
+    {
+      "term": "visit an art gallery",
+      "translation": "посетить художественную галерею",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "I’m going to visit an art gallery."
+      }
+    },
+    {
+      "term": "climb a tower",
+      "translation": "подняться на башню",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "Let’s climb a tower for the view."
+      }
+    },
+    {
+      "term": "browse the market stalls",
+      "translation": "прогуляться по торговым рядам",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "I usually browse the market stalls before I buy anything."
+      }
+    },
+    {
+      "term": "try local dishes",
+      "translation": "попробовать местные блюда",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "Let’s try local dishes at the market."
+      }
+    },
+    {
+      "term": "explore the old town",
+      "translation": "исследовать старый город",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "We’re going to explore the old town on foot."
+      }
+    },
+    {
+      "term": "take a walking tour",
+      "translation": "сходить на пешую экскурсию",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "We’re taking a walking tour with a local guide."
+      }
+    },
+    {
+      "term": "visit a temple",
+      "translation": "посетить храм",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "We’re visiting a temple with our host tomorrow."
+      }
+    },
+    {
+      "term": "take a scenic train ride",
+      "translation": "прокатиться на поезде по красивому маршруту",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "I’d love to take a scenic train ride."
+      }
+    },
+    {
+      "term": "hike to a viewpoint",
+      "translation": "дойти пешком до смотровой площадки",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "We’re going to hike to a viewpoint."
+      }
+    },
+    {
+      "term": "take photos at sunset",
+      "translation": "фотографировать на закате",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "I want to take photos at sunset."
+      }
+    },
+    {
+      "term": "go sunbathing",
+      "translation": "позагорать",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "I usually go sunbathing in the morning."
+      }
+    },
+    {
+      "term": "go scuba diving",
+      "translation": "заняться дайвингом с аквалангом",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "We’re going scuba diving with an instructor."
+      }
+    },
+    {
+      "term": "explore ancient ruins",
+      "translation": "осмотреть древние руины",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "Let’s explore ancient ruins on a day trip."
+      }
+    },
+    {
+      "term": "get away from it all",
+      "translation": "уехать и отвлечься от повседневных забот",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "I go to the coast to get away from it all."
+      }
+    },
+    {
+      "term": "try the local cuisine",
+      "translation": "попробовать местную кухню",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "This time I’m going to try the local cuisine."
+      }
+    },
+    {
+      "term": "meet local people",
+      "translation": "познакомиться с местными жителями",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "A walking tour is a great way to meet local people."
+      }
+    },
+    {
+      "term": "go water-skiing",
+      "translation": "покататься на водных лыжах",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "We’re going water-skiing on Saturday."
+      }
+    },
+    {
+      "term": "go on a cruise",
+      "translation": "отправиться в круиз",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "My grandparents are going on a cruise next spring."
+      }
+    },
+    {
+      "term": "volunteer abroad",
+      "translation": "заниматься волонтёрством за границей",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "I’d like to volunteer abroad during the summer."
+      }
+    },
+    {
+      "term": "put on a show",
+      "translation": "устроить представление",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "The crew puts on a show every evening."
+      }
+    },
+    {
+      "term": "pour down",
+      "translation": "лить как из ведра",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "It’s pouring down, so we’ll go to the gallery."
+      }
+    },
+    {
+      "term": "get great views of …",
+      "translation": "увидеть красивые виды на …",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "You get great views of the coast from the cliffs."
+      }
+    },
+    {
+      "term": "enjoy some peace and quiet",
+      "translation": "насладиться тишиной и покоем",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "I’m going to enjoy some peace and quiet in the woods."
+      }
+    },
+    {
+      "term": "discover local history and culture",
+      "translation": "узнать больше о местной истории и культуре",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "Museums are a great way to discover local history and culture."
+      }
+    },
+    {
+      "term": "keep people entertained",
+      "translation": "развлекать людей, не давать им скучать",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "The evening shows keep people entertained on board."
+      }
+    },
+    {
+      "term": "ring in the New Year",
+      "translation": "встретить Новый год",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "We’re ringing in the New Year by the harbour."
+      }
+    },
+    {
+      "term": "spend Christmas with family",
+      "translation": "провести Рождество с семьёй",
+      "partOfSpeech": "phrase",
+      "example": {
+        "en": "I usually spend Christmas with my family."
+      }
+    },
+    {
+      "term": "cruise",
+      "translation": "круиз",
+      "partOfSpeech": "noun",
+      "example": {
+        "en": "a cruise around the Greek islands"
+      }
+    },
+    {
+      "term": "accommodation",
+      "translation": "жильё, проживание",
+      "partOfSpeech": "noun",
+      "example": {
+        "en": "luxury accommodation near the beach"
+      }
+    },
+    {
+      "term": "architect",
+      "translation": "архитектор",
+      "partOfSpeech": "noun",
+      "example": {
+        "en": "the architect who designed the gallery"
+      }
+    },
+    {
+      "term": "district",
+      "translation": "район города",
+      "partOfSpeech": "noun",
+      "example": {
+        "en": "the historic district"
+      }
+    },
+    {
+      "term": "gallery",
+      "translation": "галерея",
+      "partOfSpeech": "noun",
+      "example": {
+        "en": "a modern art gallery"
+      }
+    },
+    {
+      "term": "ruins",
+      "translation": "руины, развалины",
+      "partOfSpeech": "noun",
+      "example": {
+        "en": "the ruins of an ancient temple"
+      }
+    },
+    {
+      "term": "market stall",
+      "translation": "прилавок или торговая палатка на рынке",
+      "partOfSpeech": "noun",
+      "example": {
+        "en": "a stall selling handmade gifts"
+      }
+    },
+    {
+      "term": "theme park",
+      "translation": "парк аттракционов с определённой тематикой",
+      "partOfSpeech": "noun",
+      "example": {
+        "en": "a theme park outside the city"
+      }
+    },
+    {
+      "term": "ride",
+      "translation": "аттракцион или поездка, в зависимости от контекста",
+      "partOfSpeech": "noun",
+      "example": {
+        "en": "the rides at a theme park"
+      }
+    },
+    {
+      "term": "tower",
+      "translation": "башня",
+      "partOfSpeech": "noun",
+      "example": {
+        "en": "the view from the top of the tower"
+      }
+    },
+    {
+      "term": "historic site",
+      "translation": "историческое место, памятник истории",
+      "partOfSpeech": "noun",
+      "example": {
+        "en": "visit a historic site"
+      }
+    },
+    {
+      "term": "local cuisine",
+      "translation": "местная кухня",
+      "partOfSpeech": "noun",
+      "example": {
+        "en": "try the local cuisine"
+      }
+    },
+    {
+      "term": "cliff",
+      "translation": "утёс, обрыв",
+      "partOfSpeech": "noun",
+      "example": {
+        "en": "the cliffs above the sea"
+      }
+    },
+    {
+      "term": "surroundings",
+      "translation": "окрестности, окружающая обстановка",
+      "partOfSpeech": "noun",
+      "example": {
+        "en": "a hotel in beautiful surroundings"
+      }
+    },
+    {
+      "term": "entertainment",
+      "translation": "развлечения",
+      "partOfSpeech": "noun",
+      "example": {
+        "en": "live entertainment on board"
+      }
+    },
+    {
+      "term": "woods",
+      "translation": "лес, лесок",
+      "partOfSpeech": "noun",
+      "example": {
+        "en": "go for a walk in the woods"
+      }
+    },
+    {
+      "term": "ancient temple",
+      "translation": "древний храм",
+      "partOfSpeech": "noun",
+      "example": {
+        "en": "an ancient temple in the old town"
+      }
+    },
+    {
+      "term": "itinerary",
+      "translation": "маршрут поездки с планом по дням",
+      "partOfSpeech": "noun",
+      "example": {
+        "en": "a three-day itinerary"
+      }
+    },
+    {
+      "term": "book",
+      "translation": "бронировать",
+      "partOfSpeech": "verb",
+      "example": {
+        "en": "book a room / a guided tour"
+      }
+    },
+    {
+      "term": "stay",
+      "translation": "останавливаться, жить во время поездки",
+      "partOfSpeech": "verb",
+      "example": {
+        "en": "stay with relatives / at a hotel"
+      }
+    },
+    {
+      "term": "browse",
+      "translation": "посмотреть ассортимент, побродить по рядам",
+      "partOfSpeech": "verb",
+      "example": {
+        "en": "browse the market stalls"
+      }
+    },
+    {
+      "term": "explore",
+      "translation": "исследовать, осматривать",
+      "partOfSpeech": "verb",
+      "example": {
+        "en": "explore a new district on foot"
+      }
+    },
+    {
+      "term": "hike",
+      "translation": "идти в пеший поход",
+      "partOfSpeech": "verb",
+      "example": {
+        "en": "hike up a mountain"
+      }
+    },
+    {
+      "term": "climb",
+      "translation": "взбираться, подниматься",
+      "partOfSpeech": "verb",
+      "example": {
+        "en": "climb a tower"
+      }
+    },
+    {
+      "term": "volunteer",
+      "translation": "работать волонтёром",
+      "partOfSpeech": "verb",
+      "example": {
+        "en": "volunteer on a community project"
+      }
+    },
+    {
+      "term": "dive",
+      "translation": "нырять, заниматься дайвингом",
+      "partOfSpeech": "verb",
+      "example": {
+        "en": "dive near a coral reef"
+      }
+    },
+    {
+      "term": "restore",
+      "translation": "реставрировать, восстанавливать",
+      "partOfSpeech": "verb",
+      "example": {
+        "en": "restore an old theatre"
+      }
+    },
+    {
+      "term": "design",
+      "translation": "проектировать, создавать дизайн",
+      "partOfSpeech": "verb",
+      "example": {
+        "en": "design a public square"
+      }
+    },
+    {
+      "term": "set off",
+      "translation": "отправляться в путь",
+      "partOfSpeech": "verb",
+      "example": {
+        "en": "set off early in the morning"
+      }
+    },
+    {
+      "term": "get around",
+      "translation": "передвигаться, ориентироваться с транспортом",
+      "partOfSpeech": "verb",
+      "example": {
+        "en": "get around the city by tram"
+      }
+    },
+    {
+      "term": "pack",
+      "translation": "собирать вещи, упаковывать",
+      "partOfSpeech": "verb",
+      "example": {
+        "en": "pack a suitcase"
+      }
+    },
+    {
+      "term": "wander",
+      "translation": "гулять без определённого маршрута",
+      "partOfSpeech": "verb",
+      "example": {
+        "en": "wander through the old town"
+      }
+    },
+    {
+      "term": "disturb",
+      "translation": "беспокоить, мешать",
+      "partOfSpeech": "verb",
+      "example": {
+        "en": "I don’t want to be disturbed."
+      }
+    },
+    {
+      "term": "historic",
+      "translation": "исторически значимый",
+      "partOfSpeech": "adjective",
+      "example": {
+        "en": "a historic site"
+      }
+    },
+    {
+      "term": "ancient",
+      "translation": "древний",
+      "partOfSpeech": "adjective",
+      "example": {
+        "en": "an ancient temple"
+      }
+    },
+    {
+      "term": "religious",
+      "translation": "религиозный",
+      "partOfSpeech": "adjective",
+      "example": {
+        "en": "a religious building"
+      }
+    },
+    {
+      "term": "restored",
+      "translation": "отреставрированный",
+      "partOfSpeech": "adjective",
+      "example": {
+        "en": "a restored tower"
+      }
+    },
+    {
+      "term": "royal",
+      "translation": "королевский",
+      "partOfSpeech": "adjective",
+      "example": {
+        "en": "a royal palace"
+      }
+    },
+    {
+      "term": "humid",
+      "translation": "влажный, о воздухе и климате",
+      "partOfSpeech": "adjective",
+      "example": {
+        "en": "hot and humid weather"
+      }
+    },
+    {
+      "term": "scenic",
+      "translation": "живописный, с красивыми видами",
+      "partOfSpeech": "adjective",
+      "example": {
+        "en": "a scenic route"
+      }
+    },
+    {
+      "term": "guaranteed",
+      "translation": "гарантированный",
+      "partOfSpeech": "adjective",
+      "example": {
+        "en": "guaranteed good weather"
+      }
+    },
+    {
+      "term": "luxury",
+      "translation": "класса люкс (перед существительным)",
+      "partOfSpeech": "adjective",
+      "example": {
+        "en": "luxury accommodation"
+      }
+    },
+    {
+      "term": "lively",
+      "translation": "оживлённый, деятельный",
+      "partOfSpeech": "adjective",
+      "example": {
+        "en": "a lively neighbourhood"
+      }
+    },
+    {
+      "term": "peaceful",
+      "translation": "тихий, спокойный",
+      "partOfSpeech": "adjective",
+      "example": {
+        "en": "a peaceful place to stay"
+      }
+    },
+    {
+      "term": "crowded",
+      "translation": "переполненный, людный",
+      "partOfSpeech": "adjective",
+      "example": {
+        "en": "a crowded market"
+      }
+    },
+    {
+      "term": "breathtaking",
+      "translation": "захватывающий дух",
+      "partOfSpeech": "adjective",
+      "example": {
+        "en": "a breathtaking view"
+      }
+    },
+    {
+      "term": "festive",
+      "translation": "праздничный",
+      "partOfSpeech": "adjective",
+      "example": {
+        "en": "a festive atmosphere"
+      }
+    },
+    {
+      "term": "remote",
+      "translation": "удалённый, труднодоступный",
+      "partOfSpeech": "adjective",
+      "example": {
+        "en": "a remote village"
+      }
+    }
+  ]
+}

@@ -16,7 +16,7 @@ export function LessonRenderer({
       <section className="lesson-hero">
         <div className="lesson-hero__chips">
           <span className="level-chip">{lesson.level}</span>
-          <span className="sticker sticker--lemon">GRADE {lesson.grade}</span>
+          {lesson.grade && <span className="sticker sticker--lemon">GRADE {lesson.grade}</span>}
         </div>
         <h1>{lesson.title}</h1>
         <p>{lesson.topic}</p>

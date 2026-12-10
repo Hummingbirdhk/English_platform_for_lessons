@@ -1,3 +1,4 @@
+import { NextStopWorkbook } from './NextStopWorkbook';
 import { Alert, Card, Typography } from 'antd';
 import type { ExerciseDefinition, LessonSection, Material } from '../../content/types';
 import { MaterialRenderer } from '../material/MaterialRenderer';
@@ -24,6 +25,8 @@ export function renderLessonSection(
   }
 
   if (section.type === 'embed') {
+    if (section.src === './interactive/next-stop/index.html')
+      return <NextStopWorkbook key={section.id} />;
     return (
       <section key={section.id} className="lesson-embed-card">
         <div className="lesson-embed-card__heading">

@@ -40,7 +40,7 @@ export const lessonSectionSchema = z.discriminatedUnion('type', [
 export const lessonSchema = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
-  grade: z.literal(6),
+  grade: z.literal(6).optional(),
   level: levelSchema,
   topic: z.string().min(1),
   sections: z.array(lessonSectionSchema).min(1),

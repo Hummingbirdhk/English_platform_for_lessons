@@ -1,0 +1,14 @@
+{
+  "id": "next-stop",
+  "title": "Next Stop · Ways to talk about the future",
+  "level": "B1",
+  "topic": "Выбери город, договорись о поездке и напиши Тори о каникулах мечты.",
+  "sections": [
+    {
+      "id": "trip",
+      "type": "embed",
+      "src": "./interactive/next-stop/index.html",
+      "title": "Next Stop"
+    }
+  ]
+}

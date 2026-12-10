@@ -9,6 +9,7 @@ import {
   useStudentWorkspace,
 } from '../../features/student-workspace/studentWorkspace';
 import { useTeacherAuth } from '../../features/teacher-auth/teacherAuthStore';
+import { NextStopHomework } from './NextStopHomework';
 import { StudentHomeworkReview } from './StudentHomeworkReview';
 
 type AttendanceStatus = 'planned' | 'present' | 'moved' | 'cancelled';
@@ -546,6 +547,7 @@ function TeacherStudentDashboard({
       </article>
 
       <StudentHomeworkReview studentId={student.id} />
+      <NextStopHomework key={student.id} studentId={student.id} />
 
       <div className="teacher-two-column">
         <article className="teacher-panel">
