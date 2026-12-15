@@ -32,7 +32,10 @@ test('tablet and desktop navigation remains fully available', async ({ page }) =
   await page.goto('#/');
   await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Открыть меню' })).toBeHidden();
-  await page.getByRole('link', { name: 'Материалы' }).click();
+  await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('link', { name: 'Материалы' })
+    .click();
   await expect(page.getByRole('heading', { name: 'Библиотека для уроков' })).toBeVisible();
 });
 

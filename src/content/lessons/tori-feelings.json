@@ -1,0 +1,15 @@
+{
+  "id": "tori-feelings",
+  "title": "Help Tori · Feelings",
+  "level": "B1",
+  "topic": "Выслушай Тори и предложи помощь на английском в шести ситуациях.",
+  "sections": [
+    {
+      "id": "conversation",
+      "type": "embed",
+      "src": "./interactive/tori/index.html",
+      "title": "Спроси, что случилось, и предложи помощь",
+      "minHeight": 1100
+    }
+  ]
+}
