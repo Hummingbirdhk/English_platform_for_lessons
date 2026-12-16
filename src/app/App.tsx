@@ -1,7 +1,10 @@
+import { lazy, Suspense } from 'react';
 import { AppProviders } from './providers/AppProviders';
 import { AppRoutes } from './routing/routes';
 import { AppShell } from '../shared/ui/AppShell';
 import { useTeacherAuth } from '../features/teacher-auth/teacherAuthStore';
+
+const Tori = lazy(() => import('../features/tori').then((module) => ({ default: module.Tori })));
 
 function AuthenticatedShell() {
   const auth = useTeacherAuth();
@@ -10,6 +13,9 @@ function AuthenticatedShell() {
   return (
     <AppShell studentId={studentId}>
       <AppRoutes />
+      <Suspense fallback={null}>
+        <Tori key={studentId ?? auth.role ?? 'guest'} />
+      </Suspense>
     </AppShell>
   );
 }
