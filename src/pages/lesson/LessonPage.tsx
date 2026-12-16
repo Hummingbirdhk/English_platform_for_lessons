@@ -54,6 +54,20 @@ export function LessonPage() {
     );
   }
 
+  const firstSection = lesson.sections[0];
+  if (lesson.id === 'tori-feelings' && firstSection?.type === 'embed') {
+    return (
+      <main style={{ position: 'relative', maxWidth: 1360, margin: '0 auto' }}>
+        <iframe
+          src={firstSection.src}
+          title={firstSection.title}
+          style={{ display: 'block', width: '100%', height: 820, border: 0, scrollMarginTop: 100 }}
+        />
+        <StudentAssignmentBar mode="lesson" itemId={lesson.id} />
+      </main>
+    );
+  }
+
   return (
     <>
       <main className="page-shell lesson-assignment-shell">

@@ -196,7 +196,9 @@ export function StudentOwnPage() {
   }
 
   const assignedMaterials = content.materials.filter((item) => materialIds.includes(item.id));
-  const assignedLessons = content.lessons.filter((item) => lessonIds.includes(item.id));
+  const availableLessons = content.lessons.filter(
+    (item) => item.id === 'tori-feelings' || lessonIds.includes(item.id),
+  );
 
   return (
     <main className="page-shell student-page student-own-page">
@@ -413,9 +415,9 @@ export function StudentOwnPage() {
         <article className="student-progress-panel">
           <h2>Мои уроки</h2>
           <h3>Что предстоит пройти</h3>
-          {assignedLessons.length ? (
+          {availableLessons.length ? (
             <div className="assigned-list">
-              {assignedLessons.map((lesson) => (
+              {availableLessons.map((lesson) => (
                 <Link key={lesson.id} to={`/lesson/${lesson.id}`} className="assigned-row">
                   <span className="assigned-row__title">{lesson.title}</span>
                 </Link>

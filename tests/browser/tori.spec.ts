@@ -5,6 +5,8 @@ test('Tori keeps contextual suggestions in the scene and clears them on reset', 
 }) => {
   await page.goto('#/lesson/tori-feelings');
   const chat = page.frameLocator('iframe[src*="interactive/tori/"]');
+  await chat.getByRole('button', { name: 'Help Tori' }).click();
+  await expect(chat.getByText(/Без ИИ|ИИ Chrome|ИИ кабинета/)).toHaveCount(0);
   await chat.locator('#help').fill('Take a short nap.');
   await chat.locator('#help').press('Enter');
   await expect(chat.locator('.talk')).toContainText('off my list');
@@ -12,5 +14,38 @@ test('Tori keeps contextual suggestions in the scene and clears them on reset', 
   await chat.locator('#help').press('Enter');
   await expect(chat.locator('.talk')).toContainText('finally got some sleep');
   await chat.getByText('Сыграть заново').click();
-  await expect(chat.locator('#dialogue')).toBeEmpty();
+  await expect(chat.locator('#history')).toBeEmpty();
+});
+
+test('Feelings opens from the lesson library with all ten activities, theory and audio', async ({
+  page,
+}) => {
+  await page.goto('#/lessons');
+  await page.getByRole('link', { name: /Открыть урок.*Feelings/ }).click();
+  const lesson = page.frameLocator('iframe[src*="interactive/tori/"]');
+  await expect(lesson.locator('nav button')).toHaveCount(10);
+  await expect(lesson.locator('h1')).toContainText('feel?');
+  for (const name of [
+    'Photo talk',
+    'Words',
+    'Guess it',
+    'Listen',
+    'One rule',
+    'React',
+    'Help Tori',
+    'Say no',
+    'Showtime',
+    'Check-in',
+  ]) {
+    await lesson.locator('nav').getByRole('button', { name }).click();
+    await expect(lesson.locator('nav button.on')).toContainText(name);
+    if (name === 'Listen') {
+      await expect(lesson.locator('audio')).toBeVisible();
+      await expect
+        .poll(() => lesson.locator('audio').evaluate((x) => (x as HTMLAudioElement).duration))
+        .toBeGreaterThan(140);
+    }
+    if (name === 'One rule')
+      await expect(lesson.getByText('Linking verb + adjective')).toBeVisible();
+  }
 });

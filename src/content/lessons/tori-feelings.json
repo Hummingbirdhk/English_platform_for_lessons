@@ -1,15 +1,14 @@
 {
   "id": "tori-feelings",
-  "title": "Help Tori · Feelings",
+  "title": "Feelings · Tori’s Mood Club",
   "level": "B1",
-  "topic": "Выслушай Тори и предложи помощь на английском в шести ситуациях.",
+  "topic": "Как рассказать о своих чувствах и поддержать друга? 10 блоков с лексикой, аудио, разговорными играми и теорией о look, sound, feel и seem.",
   "sections": [
     {
       "id": "conversation",
       "type": "embed",
       "src": "./interactive/tori/index.html",
-      "title": "Спроси, что случилось, и предложи помощь",
-      "minHeight": 1100
+      "title": "Feelings · Tori’s Mood Club — полный урок"
     }
   ]
 }
