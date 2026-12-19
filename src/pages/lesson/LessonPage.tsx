@@ -55,7 +55,7 @@ export function LessonPage() {
   }
 
   const firstSection = lesson.sections[0];
-  if (lesson.id === 'tori-feelings' && firstSection?.type === 'embed') {
+  if (['tori-feelings', 'tori-family-cafe'].includes(lesson.id) && firstSection?.type === 'embed') {
     return (
       <main style={{ position: 'relative', maxWidth: 1360, margin: '0 auto' }}>
         <iframe
