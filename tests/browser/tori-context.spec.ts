@@ -1,0 +1,50 @@
+import { test, expect } from '@playwright/test';
+test('Tori follows the embedded task without opening chat or interrupting audio', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.goto('#/lesson/tori-city-home');
+  const frame = page.frameLocator('iframe[src*="tori-city-home"]');
+  const menu = frame.locator('nav');
+  await menu.getByText('City map').click();
+  const tip = page.locator('.mt-bubble p');
+  await page.clock.runFor(7200);
+  await expect(tip).toContainText('музей', { timeout: 1500 });
+  await frame.locator('#q1').click();
+  await page.clock.runFor(1100);
+  await expect(tip).toHaveCount(0);
+  await page.clock.runFor(26000);
+  await expect(tip).toContainText('банк');
+  await menu.getByText('Listening').click();
+  await frame.locator('#t06_07').evaluate((a: HTMLAudioElement) => a.play());
+  await page.clock.runFor(31000);
+  await expect(tip).toHaveCount(0);
+  await frame.locator('#t06_07').evaluate((a: HTMLAudioElement) => a.pause());
+  await page.clock.runFor(7500);
+  await expect(tip).toContainText('диалог');
+  await expect(page.locator('.mt-panel')).toHaveCount(0);
+});
+test('Tori varies prompts, pauses for typing and respects quiet mode', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('#/lesson/practice-01');
+  const nav = page.locator('.practice-steps button');
+  await nav.nth(4).click();
+  const tip = page.locator('.mt-bubble p');
+  await page.clock.runFor(7200);
+  await expect(tip).toContainText('вопросы к тексту');
+  await page.clock.runFor(9000);
+  await expect(tip).toHaveCount(0);
+  await page.clock.runFor(65000);
+  await expect(tip).toContainText('ключевые слова');
+  await page.locator('.practice-fields textarea').first().focus();
+  await page.clock.runFor(82000);
+  await expect(tip).toHaveCount(0);
+  await nav.nth(5).click();
+  await page.clock.runFor(7000);
+  await expect(tip).toContainText('диалог');
+  await page.getByText('Открыть чат').click();
+  await page.getByText(/Тихий режим/).click();
+  await page.getByLabel('Закрыть чат').click();
+  await page.clock.runFor(160000);
+  await expect(tip).toHaveCount(0);
+});

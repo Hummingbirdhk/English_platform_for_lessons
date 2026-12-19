@@ -1,3 +1,4 @@
+import { activity } from './activity';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { answer, type Reply } from '../lib/answer';
@@ -10,13 +11,6 @@ function quietMode() {
     return false;
   }
 }
-function currentStep() {
-  const tabs = Array.from(document.querySelectorAll('.practice-steps button'));
-  if (tabs.length) return tabs.findIndex((t) => t.classList.contains('active'));
-  const frame = document.querySelector<HTMLIFrameElement>('iframe[src*="interactive/tori/"]');
-  const buttons = frame?.contentDocument?.querySelectorAll('nav button');
-  return buttons ? Array.from(buttons).findIndex((b) => b.classList.contains('on')) : 0;
-}
 export function useTori() {
   const { pathname } = useLocation();
   const lesson = pathname.startsWith('/lesson/');
@@ -28,25 +22,8 @@ export function useTori() {
   const [running, setRunning] = useState(false);
   const [bubble, setBubble] = useState('');
   const [phrase, setPhrase] = useState<number | null>(null);
-  const phrases =
-    pathname === '/lesson/tori-city-home'
-      ? [
-          'Lost? Спросим дорогу вместе?',
-          'Whose keys are these? Как ответишь?',
-          'Назови три места рядом с домом!',
-        ]
-      : lesson
-        ? [
-            'Need a hand? Дать подсказку?',
-            'Попробуй сказать ответ вслух!',
-            'Какое слово разберём вместе?',
-          ]
-        : [
-            'Hi! Я Тори. Что сегодня изучаем?',
-            'Хочешь, найду урок по теме?',
-            'Какое слово переведём?',
-            'Let’s read! Подберём текст?',
-          ];
+  const [phrases, setPhrases] = useState<string[]>([]);
+  const lastSpeech = useRef({ key: '', time: -Infinity });
   const preview = phrase !== null;
   const [draft, setDraft] = useState('');
   const [messages, setMessages] = useState<(Reply & { question: string })[]>([]);
@@ -57,7 +34,7 @@ export function useTori() {
   const launcher = useRef<HTMLButtonElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const chat = useRef<HTMLDivElement>(null);
-  const greeted = useRef(new Set<string>());
+
   const previous = useRef(pathname);
   const greeting = lesson
     ? 'Нужна помощь с заданием? Жми «Подсказка». Ещё я могу перевести слово или найти правило.'
@@ -83,8 +60,10 @@ export function useTori() {
     setBubble('');
   }
   function showPhrase() {
-    greeted.current.add(lesson ? pathname : 'home');
-    setPhrase((i) => (i === null ? 0 : (i + 1) % phrases.length));
+    const task = activity(pathname);
+    lastSpeech.current = { key: task.key, time: Date.now() };
+    setPhrases(task.lines);
+    setPhrase((i) => ((i ?? task.lines.indexOf(bubble)) + 1) % task.lines.length);
   }
   function openChat() {
     dismiss();
@@ -109,7 +88,7 @@ export function useTori() {
     if (!question) return;
     setMessages((old) => [
       ...old.slice(-11),
-      { question, ...answer(question, pathname, currentStep()) },
+      { question, ...answer(question, pathname, Math.max(0, activity(pathname).step)) },
     ]);
     setDraft('');
     field.current?.focus({ preventScroll: true });
@@ -175,46 +154,63 @@ export function useTori() {
     };
   }, [preview, bubble, close]);
   useEffect(() => {
-    if (open || quiet || compact || preview) return;
-    let hide = 0,
-      stop = 0;
-    function say(text: string) {
-      setBubble(text);
-      hide = window.setTimeout(() => setBubble(''), 4400);
+    if (open || quiet || preview || pathname.includes('/login')) return;
+    let key = '',
+      stable = 0,
+      shown = false;
+    const turns = new Map<string, number>();
+    function clear() {
+      if (shown) setBubble('');
+      shown = false;
     }
-    const hello = window.setTimeout(() => {
-      if (document.hidden || greeted.current.has(lesson ? pathname : 'home')) return;
-      greeted.current.add(lesson ? pathname : 'home');
-      say(lesson ? 'Нужна подсказка?' : 'Привет! Я Тори ✦');
-    }, 1100);
-    let turn = 0;
+    function tick() {
+      const task = activity(pathname);
+      const now = Date.now();
+      if (task.key !== key || task.busy) {
+        key = task.key;
+        stable = now;
+        clear();
+        return;
+      }
+      const elapsed = now - lastSpeech.current.time;
+      if (shown && elapsed >= 8000 && !document.activeElement?.closest('.mt-bubble')) clear();
+      if (
+        shown ||
+        now - stable < 5000 ||
+        elapsed < (key === lastSpeech.current.key ? 75000 : 25000)
+      )
+        return;
+      const turn = turns.get(key) ?? 0;
+      setBubble(task.lines[turn % task.lines.length]);
+      turns.set(key, turn + 1);
+      lastSpeech.current = { time: now, key };
+      shown = true;
+    }
+    tick();
+    const clock = window.setInterval(tick, 1000);
+    const visibility = () => {
+      stable = Date.now();
+      clear();
+    };
+    document.addEventListener('visibilitychange', visibility);
+    let stop = 0;
     const travel = window.setInterval(
       () => {
-        if (
-          document.hidden ||
-          still ||
-          window.innerWidth < 740 ||
-          document.querySelector('dialog[open], [aria-modal=true]') ||
-          document.activeElement?.matches('input,textarea,iframe,[contenteditable=true]')
-        )
-          return;
+        if (still || window.innerWidth < 740 || activity(pathname).busy || shown) return;
         setRunning(true);
-        stop = window.setTimeout(() => {
-          setRunning(false);
-          if (!document.hidden) say(['Я тут, если что!', 'Как успехи?', 'Дай пять! ✦'][turn++ % 3]);
-        }, 4600);
+        stop = window.setTimeout(() => setRunning(false), 4600);
       },
       lesson ? 125000 : 64000,
     );
     return () => {
+      document.removeEventListener('visibilitychange', visibility);
+      clearInterval(clock);
+      clearInterval(travel);
+      clearTimeout(stop);
       setRunning(false);
       setBubble('');
-      clearTimeout(hello);
-      clearTimeout(hide);
-      clearTimeout(stop);
-      clearInterval(travel);
     };
-  }, [open, quiet, lesson, compact, still, pathname, preview]);
+  }, [open, quiet, lesson, preview, still, pathname]);
   return {
     open,
     quiet,
