@@ -251,15 +251,17 @@ export function PastSimpleDetectiveLesson() {
     if (!checked[step]) return null;
     return (
       <p
+        data-coach-value={response(index)}
+        data-coach-key={solution(index)}
         role="status"
         className={
           correct(index) ? 'irv-feedback irv-feedback--correct' : 'irv-feedback irv-feedback--wrong'
         }
       >
-        {correct(index)
-          ? '✓ Correct! Great detective work.'
-          : `Look again · Correct answer: ${solution(index)}`}
-        {step === 3 && <span className="psd-explanation"> {caseNotes[index].detail}</span>}
+        {correct(index) ? '✓ Correct! Great detective work.' : 'Look again. Try one more time.'}
+        {step === 3 && correct(index) && (
+          <span className="psd-explanation"> {caseNotes[index].detail}</span>
+        )}
       </p>
     );
   };

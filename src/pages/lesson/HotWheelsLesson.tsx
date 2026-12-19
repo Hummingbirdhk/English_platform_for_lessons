@@ -242,9 +242,21 @@ export function HotWheelsLesson() {
         className={
           isCorrect(i) ? 'irv-feedback irv-feedback--correct' : 'irv-feedback irv-feedback--wrong'
         }
+        data-coach-value={
+          step === 0
+            ? vocabAnswers[i]
+            : step === 1
+              ? pronounAnswers[i]?.join(' / ')
+              : step === 2
+                ? combineAnswers[i]
+                : step === 3
+                  ? readingAnswers[i]
+                  : factAnswers[i]
+        }
+        data-coach-key={solution(i)}
         role="status"
       >
-        {isCorrect(i) ? '✓ Correct!' : `Review: ${solution(i)}`}
+        {isCorrect(i) ? '✓ Correct!' : 'Try again.'}
       </p>
     ) : null;
 

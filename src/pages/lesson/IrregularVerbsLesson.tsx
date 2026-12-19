@@ -189,11 +189,11 @@ export function IrregularVerbsLesson() {
         className={
           correct(index) ? 'irv-feedback irv-feedback--correct' : 'irv-feedback irv-feedback--wrong'
         }
+        data-coach-value={actual(index)}
+        data-coach-key={solution(index)}
         role="status"
       >
-        {correct(index)
-          ? '✓ Correct!'
-          : `Try again · Answer: ${step === 2 ? ordering[index].answer.map((i) => ordering[index].tokens[i]).join(' ') : solution(index)}`}
+        {correct(index) ? '✓ Correct!' : 'Try again.'}
       </p>
     );
   };

@@ -28,18 +28,49 @@ export function PracticeLesson() {
   const lesson = lessons.find((item) => item.id === lessonId);
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [checked, setChecked] = useState(false);
   const [revealed, setRevealed] = useState(false);
   if (!lesson) return <main className="page-shell">Урок не найден.</main>;
   const exercise = lesson.exercises[step] as unknown as Exercise;
   const value = (key: string) => answers[key] ?? '';
-  const save = (key: string, answer: string) => setAnswers((old) => ({ ...old, [key]: answer }));
+  const save = (key: string, answer: string) => {
+    setChecked(false);
+    setRevealed(false);
+    setAnswers((old) => ({ ...old, [key]: answer }));
+  };
+  function result(key: string, expected: string, free = false) {
+    if (revealed) return <small>Ответ: {expected}</small>;
+    if (!checked) return null;
+    const normal = (x: string) =>
+      x
+        .trim()
+        .toLowerCase()
+        .replace(/[‘’]/g, "'")
+        .replace(/[.!?]+$/, '')
+        .replace(/\s+/g, ' ');
+    const actual = value(key);
+    const ok = normal(actual) === normal(expected);
+    return (
+      <small data-coach-key={ok ? '' : expected}>
+        {!actual.trim()
+          ? 'Заполни поле'
+          : ok
+            ? 'Верно'
+            : free
+              ? 'Сверь смысл с текстом или записью'
+              : 'Попробуй ещё раз'}
+      </small>
+    );
+  }
   const next = () => {
     setStep((n) => Math.min(lesson.exercises.length - 1, n + 1));
+    setChecked(false);
     setRevealed(false);
     setAnswers({});
   };
   const previous = () => {
     setStep((n) => Math.max(0, n - 1));
+    setChecked(false);
     setRevealed(false);
     setAnswers({});
   };
@@ -69,6 +100,7 @@ export function PracticeLesson() {
             onClick={() => {
               setStep(index);
               setAnswers({});
+              setChecked(false);
               setRevealed(false);
             }}
           >
@@ -99,11 +131,7 @@ export function PracticeLesson() {
                     </option>
                   ))}
                 </select>
-                {revealed && (
-                  <small>
-                    {value('match' + index) === pair.meaning ? 'Верно' : 'Ответ: ' + pair.meaning}
-                  </small>
-                )}
+                {result('match' + index, pair.meaning)}
               </label>
             ))}
           </div>
@@ -132,7 +160,7 @@ export function PracticeLesson() {
                   onChange={(event) => save('gap' + index, event.target.value)}
                   placeholder="Напиши ответ"
                 />
-                {revealed && <small>Ответ: {q.answer}</small>}
+                {result('gap' + index, q.answer, false)}
               </label>
             ))}
           </div>
@@ -160,7 +188,7 @@ export function PracticeLesson() {
                     value={value('read' + index)}
                     onChange={(event) => save('read' + index, event.target.value)}
                   />
-                  {revealed && <small>Ответ: {q.answer}</small>}
+                  {result('read' + index, q.answer, true)}
                 </label>
               ))}
             </div>
@@ -185,7 +213,7 @@ export function PracticeLesson() {
                     value={value('listen' + index)}
                     onChange={(event) => save('listen' + index, event.target.value)}
                   />
-                  {revealed && <small>Ответ: {q.answer}</small>}
+                  {result('listen' + index, q.answer, true)}
                 </label>
               ))}
             </div>
@@ -195,9 +223,21 @@ export function PracticeLesson() {
           <button type="button" disabled={step === 0} onClick={previous}>
             ← Назад
           </button>
-          <button type="button" onClick={() => setRevealed((v) => !v)}>
-            {revealed ? 'Скрыть ответы' : 'Проверить / показать ответы'}
+          <button
+            type="button"
+            data-coach-check=""
+            onClick={() => {
+              setChecked(true);
+              setRevealed(false);
+            }}
+          >
+            Проверить
           </button>
+          {checked && (
+            <button type="button" onClick={() => setRevealed((v) => !v)}>
+              {revealed ? 'Скрыть ответы' : 'Показать ответы'}
+            </button>
+          )}
           <button type="button" disabled={step === 5} onClick={next}>
             Следующее →
           </button>

@@ -1,3 +1,4 @@
+import { observeAnswers } from './observeAnswers';
 import { activity } from './activity';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -20,6 +21,8 @@ export function useTori() {
   const startX = useRef<number | null>(null);
   const moved = useRef(false);
   const [running, setRunning] = useState(false);
+  const [chatClue, setChatClue] = useState('');
+  const [feedback, setFeedback] = useState('');
   const [bubble, setBubble] = useState('');
   const [phrase, setPhrase] = useState<number | null>(null);
   const [phrases, setPhrases] = useState<string[]>([]);
@@ -56,6 +59,7 @@ export function useTori() {
     else showPhrase();
   }
   function dismiss() {
+    setFeedback('');
     setPhrase(null);
     setBubble('');
   }
@@ -66,10 +70,12 @@ export function useTori() {
     setPhrase((i) => ((i ?? task.lines.indexOf(bubble)) + 1) % task.lines.length);
   }
   function openChat() {
+    setChatClue(feedback);
     dismiss();
     setOpen(true);
   }
   const close = useCallback(() => {
+    setFeedback('');
     setPhrase(null);
     setBubble('');
     setOpen(false);
@@ -88,7 +94,12 @@ export function useTori() {
     if (!question) return;
     setMessages((old) => [
       ...old.slice(-11),
-      { question, ...answer(question, pathname, Math.max(0, activity(pathname).step)) },
+      {
+        question,
+        ...(chatClue && /^(подсказка|помоги|дай ответ|ответ|hint)$/i.test(question)
+          ? { text: chatClue, links: [] }
+          : answer(question, pathname, Math.max(0, activity(pathname).step))),
+      },
     ]);
     setDraft('');
     field.current?.focus({ preventScroll: true });
@@ -134,7 +145,18 @@ export function useTori() {
     };
   }, [open]);
   useEffect(() => {
-    if (!preview && !bubble) return;
+    if (!lesson || quiet || open || preview) return;
+    return observeAnswers(pathname, (s) => {
+      if (s) {
+        lastSpeech.current = { time: Date.now(), key: activity(pathname).key };
+        setBubble('');
+        setRunning(false);
+      }
+      setFeedback(s);
+    });
+  }, [lesson, quiet, open, preview, pathname]);
+  useEffect(() => {
+    if (!preview && !bubble && !feedback) return;
     function outside(e: PointerEvent) {
       if (e.target instanceof Element && !e.target.closest('.mini-tori')) dismiss();
     }
@@ -152,9 +174,9 @@ export function useTori() {
       document.removeEventListener('keydown', escape);
       window.removeEventListener('blur', blurred);
     };
-  }, [preview, bubble, close]);
+  }, [preview, bubble, feedback, close]);
   useEffect(() => {
-    if (open || quiet || preview || pathname.includes('/login')) return;
+    if (open || quiet || preview || feedback || pathname.includes('/login')) return;
     let key = '',
       stable = 0,
       shown = false;
@@ -210,7 +232,7 @@ export function useTori() {
       setRunning(false);
       setBubble('');
     };
-  }, [open, quiet, lesson, preview, still, pathname]);
+  }, [open, quiet, lesson, preview, still, pathname, feedback]);
   return {
     open,
     quiet,
@@ -221,11 +243,11 @@ export function useTori() {
     beginMove,
     finishMove,
     activate,
-    bubble: phrase === null ? bubble : phrases[phrase],
+    bubble: feedback || (phrase === null ? bubble : phrases[phrase]),
     preview,
     showPhrase,
     openChat,
-    greeting,
+    greeting: chatClue || greeting,
     draft,
     messages,
     field,
