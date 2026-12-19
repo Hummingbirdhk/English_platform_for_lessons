@@ -4,25 +4,64 @@ import './tori.css';
 const src = import.meta.env.BASE_URL + 'mini-tori/';
 export function ToriView({ launcher, field, chat, ...p }: ReturnType<typeof useTori>) {
   const small = p.quiet || p.compact;
-  const face = p.still || small ? 'still.png' : p.bubble ? 'wave.gif' : 'idle.gif';
+  const face = p.still ? 'still.png' : p.bubble ? 'wave.gif' : p.quiet ? 'still.png' : 'idle.gif';
   return (
-    <aside className="mini-tori" aria-label="Помощница Тори">
-      {p.running && <img className="mt-run" alt="" src={src + 'run.gif'} />}
-      <button
-        type="button"
-        className={'mt-launch' + (small ? ' mt-small' : '') + (p.running ? ' mt-running' : '')}
-        ref={launcher}
-        aria-label="Спросить Тори"
-        aria-expanded={p.open}
-        hidden={p.open}
-        onClick={() => p.setOpen(true)}
-      >
-        {p.bubble && !small && <span className="mt-bubble">{p.bubble}</span>}
-        <img alt="" src={src + face} />
-        <span className="mt-dot" aria-hidden="true">
-          ?
-        </span>
-      </button>
+    <aside
+      className={p.left && !p.open ? 'mini-tori mt-left' : 'mini-tori'}
+      aria-label="Помощница Тори"
+    >
+      {!p.open && (
+        <>
+          <button
+            type="button"
+            className={'mt-launch' + (small ? ' mt-small' : '') + (p.running ? ' mt-running' : '')}
+            ref={launcher}
+            aria-label="Спросить Тори"
+            aria-expanded={Boolean(p.bubble)}
+            aria-controls={p.bubble ? 'mt-speech' : undefined}
+            title="Нажми для подсказки или потяни в другой угол"
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              p.beginMove(e.clientX);
+            }}
+            onPointerUp={(e) => p.finishMove(e.clientX)}
+            onClick={(e) => p.activate(e.detail === 0)}
+          >
+            <img
+              alt=""
+              className={p.running ? 'mt-run' : undefined}
+              src={src + (p.running ? 'run.gif' : face)}
+            />
+          </button>
+          {p.bubble && (
+            <div className="mt-bubble" id="mt-speech">
+              <p aria-live="polite">{p.bubble}</p>
+              <div>
+                <button type="button" className="mt-start" onClick={p.openChat}>
+                  Открыть чат
+                </button>
+                <button
+                  type="button"
+                  className="mt-next"
+                  aria-label="Ещё фраза"
+                  title="Ещё фраза"
+                  onClick={p.showPhrase}
+                >
+                  ↻
+                </button>
+              </div>
+              <button
+                type="button"
+                className="mt-dismiss"
+                aria-label="Скрыть реплику"
+                onClick={p.close}
+              >
+                ×
+              </button>
+            </div>
+          )}
+        </>
+      )}
       {p.open && (
         <section role="dialog" aria-label="Чат с Тори" className="mt-panel">
           <header>

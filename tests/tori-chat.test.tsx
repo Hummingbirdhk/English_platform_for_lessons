@@ -14,12 +14,16 @@ test('opens, searches, follows a link and gives a lesson hint', () => {
   );
   const launch = () => fireEvent.click(screen.getByLabelText('Спросить Тори'));
   launch();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  fireEvent.click(screen.getByText('Открыть чат'));
   const input = screen.getByLabelText('Сообщение для Тори');
   fireEvent.change(input, { target: { value: 'найди урок про эмоции' } });
   fireEvent.click(screen.getByLabelText('Отправить Тори'));
   fireEvent.click(screen.getByText(/Feelings · Tori/));
   expect(screen.queryByRole('dialog')).toBeNull();
   launch();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  fireEvent.click(screen.getByText('Открыть чат'));
   fireEvent.click(screen.getByText('Подсказка'));
   expect(screen.getByText(/I feel/)).toBeInTheDocument();
   fireEvent.click(screen.getByText(/Тихий режим/));
@@ -42,6 +46,7 @@ test('occasional run returns to the corner and stops when quiet', () => {
   });
   expect(view.container.querySelector('.mt-run')).toBeNull();
   fireEvent.click(screen.getByLabelText('Спросить Тори'));
+  fireEvent.click(screen.getByText('Открыть чат'));
   fireEvent.click(screen.getByText(/Тихий режим/));
   fireEvent.click(screen.getByLabelText('Закрыть чат'));
   act(() => {

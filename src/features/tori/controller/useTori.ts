@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { answer, type Reply } from '../lib/answer';
 
@@ -22,8 +22,32 @@ export function useTori() {
   const lesson = pathname.startsWith('/lesson/');
   const [quiet, setQuiet] = useState(quietMode);
   const [open, setOpen] = useState(false);
+  const [left, setLeft] = useState(false);
+  const startX = useRef<number | null>(null);
+  const moved = useRef(false);
   const [running, setRunning] = useState(false);
   const [bubble, setBubble] = useState('');
+  const [phrase, setPhrase] = useState<number | null>(null);
+  const phrases =
+    pathname === '/lesson/tori-city-home'
+      ? [
+          'Lost? Спросим дорогу вместе?',
+          'Whose keys are these? Как ответишь?',
+          'Назови три места рядом с домом!',
+        ]
+      : lesson
+        ? [
+            'Need a hand? Дать подсказку?',
+            'Попробуй сказать ответ вслух!',
+            'Какое слово разберём вместе?',
+          ]
+        : [
+            'Hi! Я Тори. Что сегодня изучаем?',
+            'Хочешь, найду урок по теме?',
+            'Какое слово переведём?',
+            'Let’s read! Подберём текст?',
+          ];
+  const preview = phrase !== null;
   const [draft, setDraft] = useState('');
   const [messages, setMessages] = useState<(Reply & { question: string })[]>([]);
   const [compact, setCompact] = useState(false);
@@ -38,10 +62,40 @@ export function useTori() {
   const greeting = lesson
     ? 'Нужна помощь с заданием? Жми «Подсказка». Ещё я могу перевести слово или найти правило.'
     : 'Привет! Я Тори. Что ищем сегодня? Напиши тему, название урока или слово для перевода.';
-  function close() {
+  function beginMove(x: number) {
+    moved.current = false;
+    startX.current = x;
+  }
+  function finishMove(x: number) {
+    if (startX.current !== null && Math.abs(x - startX.current) > 32) {
+      setLeft(x < startX.current);
+      moved.current = true;
+    }
+    startX.current = null;
+  }
+  function activate(keyboard: boolean) {
+    if (!keyboard && moved.current) return;
+    if (preview) close();
+    else showPhrase();
+  }
+  function dismiss() {
+    setPhrase(null);
+    setBubble('');
+  }
+  function showPhrase() {
+    greeted.current.add(lesson ? pathname : 'home');
+    setPhrase((i) => (i === null ? 0 : (i + 1) % phrases.length));
+  }
+  function openChat() {
+    dismiss();
+    setOpen(true);
+  }
+  const close = useCallback(() => {
+    setPhrase(null);
+    setBubble('');
     setOpen(false);
     requestAnimationFrame(() => launcher.current?.focus({ preventScroll: true }));
-  }
+  }, []);
   function toggleQuiet() {
     setQuiet(!quiet);
     try {
@@ -63,6 +117,7 @@ export function useTori() {
   useEffect(() => {
     if (previous.current !== pathname) {
       setOpen(false);
+      dismiss();
       setDraft('');
       previous.current = pathname;
     }
@@ -81,7 +136,7 @@ export function useTori() {
     };
     document.addEventListener('keydown', escape);
     return () => document.removeEventListener('keydown', escape);
-  }, [open]);
+  }, [open, close]);
   useEffect(() => {
     if (open && chat.current) chat.current.scrollTop = chat.current.scrollHeight;
   }, [messages, open]);
@@ -100,7 +155,27 @@ export function useTori() {
     };
   }, [open]);
   useEffect(() => {
-    if (open || quiet || compact) return;
+    if (!preview && !bubble) return;
+    function outside(e: PointerEvent) {
+      if (e.target instanceof Element && !e.target.closest('.mini-tori')) dismiss();
+    }
+    function escape(e: KeyboardEvent) {
+      if (e.key === 'Escape') close();
+    }
+    function blurred() {
+      if (document.activeElement?.matches('iframe')) dismiss();
+    }
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('keydown', escape);
+    window.addEventListener('blur', blurred);
+    return () => {
+      document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener('keydown', escape);
+      window.removeEventListener('blur', blurred);
+    };
+  }, [preview, bubble, close]);
+  useEffect(() => {
+    if (open || quiet || compact || preview) return;
     let hide = 0,
       stop = 0;
     function say(text: string) {
@@ -111,7 +186,7 @@ export function useTori() {
       if (document.hidden || greeted.current.has(lesson ? pathname : 'home')) return;
       greeted.current.add(lesson ? pathname : 'home');
       say(lesson ? 'Нужна подсказка?' : 'Привет! Я Тори ✦');
-    }, 850);
+    }, 1100);
     let turn = 0;
     const travel = window.setInterval(
       () => {
@@ -139,14 +214,21 @@ export function useTori() {
       clearTimeout(stop);
       clearInterval(travel);
     };
-  }, [open, quiet, lesson, compact, still, pathname]);
+  }, [open, quiet, lesson, compact, still, pathname, preview]);
   return {
     open,
     quiet,
     compact,
     still,
     running,
-    bubble,
+    left,
+    beginMove,
+    finishMove,
+    activate,
+    bubble: phrase === null ? bubble : phrases[phrase],
+    preview,
+    showPhrase,
+    openChat,
     greeting,
     draft,
     messages,
@@ -154,7 +236,6 @@ export function useTori() {
     chat,
     launcher,
     lesson,
-    setOpen,
     close,
     toggleQuiet,
     send,
