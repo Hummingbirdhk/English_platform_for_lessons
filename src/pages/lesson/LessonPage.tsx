@@ -56,7 +56,7 @@ export function LessonPage() {
 
   const firstSection = lesson.sections[0];
   if (
-    ['tori-feelings', 'tori-family-cafe', 'tori-picnic'].includes(lesson.id) &&
+    ['tori-feelings', 'tori-family-cafe', 'tori-picnic', 'tori-city-home'].includes(lesson.id) &&
     firstSection?.type === 'embed'
   ) {
     return (

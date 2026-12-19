@@ -197,7 +197,7 @@ export function StudentOwnPage() {
 
   const assignedMaterials = content.materials.filter((item) => materialIds.includes(item.id));
   const availableLessons = content.lessons.filter(
-    (item) => item.id === 'tori-feelings' || lessonIds.includes(item.id),
+    (item) => ['tori-feelings', 'tori-city-home'].includes(item.id) || lessonIds.includes(item.id),
   );
 
   return (

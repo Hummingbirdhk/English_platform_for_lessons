@@ -1,0 +1,14 @@
+{
+  "id": "tori-city-home",
+  "title": "My city, my space · City & Home",
+  "level": "A2",
+  "topic": "Спроси дорогу, найди места на карте и обсуди два фильма о семье. В уроке есть аудиодиалоги, словарь и практика притяжательных форм.",
+  "sections": [
+    {
+      "id": "city-home",
+      "type": "embed",
+      "src": "./interactive/tori-city-home/index.html",
+      "title": "My city, my space · City & Home"
+    }
+  ]
+}
