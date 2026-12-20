@@ -1,3 +1,4 @@
+import { StudentCards } from '../dictionary/CardHomework';
 import { useEffect, useState } from 'react';
 import './studentOwnPage.css';
 import {
@@ -219,6 +220,9 @@ export function StudentOwnPage() {
         </button>
       </section>
 
+      {auth.role === 'student' && studentId && (
+        <StudentCards key={studentId} studentId={studentId} />
+      )}
       <section className="student-top-grid">
         <article className="student-panel student-panel--focus" style={{ background: '#fbfb8f' }}>
           <span className="sticker sticker--white">СЕЙЧАС ИЗУЧАЕМ</span>

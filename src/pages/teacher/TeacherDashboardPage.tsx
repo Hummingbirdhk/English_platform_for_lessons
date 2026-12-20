@@ -1,3 +1,4 @@
+import { TeacherCards } from '../dictionary/CardHomework';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Material, StudentProfile } from '../../content/types';
@@ -720,6 +721,13 @@ export function TeacherDashboardPage() {
         </aside>
 
         <section className="teacher-dashboard__main">
+          {auth.role === 'teacher' && (
+            <TeacherCards
+              key={'cards-' + activeStudent.id}
+              students={visibleStudents}
+              student={activeStudent}
+            />
+          )}
           <TeacherStudentDashboard
             key={activeStudent.id}
             student={activeStudent}

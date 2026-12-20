@@ -1,3 +1,4 @@
+import { Link, useSearchParams } from 'react-router-dom';
 import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { useDecks } from './controller/useDecks';
 import { collect, remaining, type Deck, type Word } from './lib/decks';
@@ -11,14 +12,16 @@ type Action =
   | { kind: 'delete'; deck: Deck }
   | { kind: 'remove'; deck: Deck; index: number };
 type Props = {
+  teacher: boolean;
   owner: string;
   speak: (term: string) => void;
   favorites: Word[];
   catalog: (add: (words: Word[]) => void) => ReactNode;
 };
-export function Decks({ owner, speak, favorites, catalog }: Props) {
+export function Decks({ teacher, owner, speak, favorites, catalog }: Props) {
   const { decks, busy, ready, error, save, setError, retry } = useDecks(owner);
-  const [page, setPage] = useState('catalog');
+  const [params] = useSearchParams();
+  const [page, setPage] = useState(params.has('sets') ? 'sets' : 'catalog');
   const [order, setOrder] = useState<number[] | null>(null);
   const [action, setAction] = useState<Action | null>(null);
   const [note, setNote] = useState('');
@@ -210,6 +213,11 @@ export function Decks({ owner, speak, favorites, catalog }: Props) {
                 <button onClick={() => show({ kind: 'delete', deck })}>Удалить набор</button>
               </div>
               <h2>{deck.name}</h2>
+              {teacher && deck.cards.length > 0 && (
+                <Link className="wd-assign" to={'/teacher?deck=' + deck.id}>
+                  Назначить на дом →
+                </Link>
+              )}
               <div className="wd-row">
                 <button
                   className="wd-primary"

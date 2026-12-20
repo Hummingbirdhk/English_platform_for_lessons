@@ -7,9 +7,10 @@ type Props = {
   close: () => void;
   speak: (term: string) => void;
   busy: boolean;
-  save: (deck: Deck) => Promise<boolean>;
+  save?: (deck: Deck) => Promise<boolean>;
+  onRate?: (index: number, known: boolean) => Promise<boolean>;
 };
-export function Study({ deck, order: initial, close, speak, busy, save }: Props) {
+export function Study({ deck, order: initial, close, speak, busy, save, onRate }: Props) {
   const [order, setOrder] = useState(initial);
   const [pos, setPos] = useState(0);
   const [back, flip] = useState(false);
@@ -25,7 +26,13 @@ export function Study({ deck, order: initial, close, speak, busy, save }: Props)
   }
   async function rate(known: boolean) {
     if (!card || busy || !back) return;
-    if (card.known !== known && !(await save({ ...deck, cards: grade(deck.cards, index, known) })))
+    if (onRate) {
+      if (!(await onRate(index, known))) return;
+    } else if (
+      save &&
+      card.known !== known &&
+      !(await save({ ...deck, cards: grade(deck.cards, index, known) }))
+    )
       return;
     if (!known) setMisses((old) => [...old, index]);
     flip(false);
@@ -62,7 +69,7 @@ export function Study({ deck, order: initial, close, speak, busy, save }: Props)
     <section className="wd-study">
       <div className="wd-row">
         <button disabled={busy} onClick={close}>
-          ‹ К набору
+          {onRate ? '‹ К заданиям' : '‹ К набору'}
         </button>
         <b>{deck.name}</b>
         <span>
