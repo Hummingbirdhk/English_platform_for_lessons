@@ -108,7 +108,7 @@ export function ToriView({ launcher, field, chat, ...p }: ReturnType<typeof useT
               p.lesson ? 'Грамматика' : 'Что почитать?',
             ].map((q) => (
               <button type="button" key={q} onClick={() => p.send(q)}>
-                {q}
+                {p.role && q === 'Подсказка' ? 'Быстрая подсказка' : q}
               </button>
             ))}
             {p.role && (p.lesson || p.role === 'teacher') && (
@@ -120,10 +120,10 @@ export function ToriView({ launcher, field, chat, ...p }: ReturnType<typeof useT
                 {p.thinking
                   ? 'Думаю…'
                   : p.role === 'teacher' && p.draft.trim()
-                    ? 'Спросить ИИ'
+                    ? 'Спросить Тори'
                     : p.lesson
-                      ? 'Подсказка ИИ'
-                      : 'Спросить ИИ'}
+                      ? 'Подсказка от Тори'
+                      : 'Спросить Тори'}
               </button>
             )}
           </div>
@@ -142,7 +142,12 @@ export function ToriView({ launcher, field, chat, ...p }: ReturnType<typeof useT
               placeholder="Спроси меня…"
               onChange={(e) => p.setDraft(e.target.value)}
             />
-            <button type="submit" disabled={!p.draft.trim()} aria-label="Отправить Тори">
+            <button
+              type="submit"
+              disabled={!p.draft.trim()}
+              aria-label={p.role === 'teacher' ? 'Поиск по платформе' : 'Отправить Тори'}
+              title={p.role === 'teacher' ? 'Поиск по платформе' : undefined}
+            >
               ↑
             </button>
           </form>
@@ -150,7 +155,7 @@ export function ToriView({ launcher, field, chat, ...p }: ReturnType<typeof useT
             <button type="button" onClick={p.toggleQuiet} aria-pressed={p.quiet}>
               Тихий режим {p.quiet ? 'вкл.' : 'выкл.'}
             </button>
-            <span>{p.role === 'teacher' ? 'ИИ · без личных данных' : 'Поиск по платформе'}</span>
+            <span>{p.role === 'teacher' ? 'Пиши без личных данных' : 'Поиск по платформе'}</span>
           </footer>
         </section>
       )}

@@ -41,7 +41,7 @@ export function useTori(role: 'teacher' | 'student' | null = null) {
 
   const previous = useRef(pathname);
   const greeting = lesson
-    ? 'Нужна помощь с заданием? Жми «Подсказка». Ещё я могу перевести слово или найти правило.'
+    ? 'Нужна помощь с заданием? Выбери подсказку ниже. Ещё я могу перевести слово или найти правило.'
     : 'Привет! Я Тори. Что ищем сегодня? Напиши тему, название урока или слово для перевода.';
   function beginMove(x: number) {
     moved.current = false;
@@ -94,7 +94,7 @@ export function useTori(role: 'teacher' | 'student' | null = null) {
   async function askAI() {
     if (!role || thinking) return;
     const free = role === 'teacher' && !!draft.trim();
-    const question = free ? draft.trim() : 'Объясни задание иначе';
+    const question = free ? draft.trim() : 'Тори, подскажи, с чего начать.';
     const current = activity(pathname);
     const id = pathname.slice(8);
     const job = free
@@ -109,10 +109,10 @@ export function useTori(role: 'teacher' | 'student' | null = null) {
     let text = '';
     try {
       const data = await cloudClient.tori(job);
-      text = data.text ? 'Тори · ИИ — ' + data.text : 'Попробуй ещё раз.';
+      text = data.text || 'Попробуй ещё раз.';
     } catch (error) {
       text =
-        (error instanceof Error ? error.message : 'ИИ недоступен.') +
+        (error instanceof Error ? error.message : 'Пока не могу ответить.') +
         (lesson ? ' ' + (chatClue || current.lines[0]) : '');
     } finally {
       setThinking(false);

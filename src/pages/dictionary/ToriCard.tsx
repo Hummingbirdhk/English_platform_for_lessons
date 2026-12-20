@@ -24,7 +24,7 @@ export function ToriCard({ term }: { term: string }) {
       const response = await cloudClient.tori({ kind, term });
       if (response.card && (response.approved || teacher)) {
         setResult({ approved: !!response.approved, card: response.card });
-      } else setNote('Проверенной карточки пока нет. Попробуй открытый словарь.');
+      } else setNote('У меня пока нет проверенной карточки. Загляни в открытый словарь.');
     } catch (e) {
       setNote(e instanceof Error ? e.message : 'Попробуй позже.');
     } finally {
@@ -38,8 +38,8 @@ export function ToriCard({ term }: { term: string }) {
         <div>
           <small>
             {result?.approved
-              ? 'Проверено преподавателем'
-              : 'Черновик ИИ · проверь перевод и пример'}{' '}
+              ? 'Карточка от Тори · проверено преподавателем'
+              : 'Я подготовила карточку. Проверь перевод и пример.'}{' '}
             · ≈ {card.level}
           </small>
           <b>{card.ru}</b>
@@ -57,12 +57,16 @@ export function ToriCard({ term }: { term: string }) {
           onClick={() => ask(teacher ? (card ? 'approve' : 'card') : 'read')}
         >
           {busy
-            ? 'Подожди…'
+            ? card
+              ? 'Сохраняю…'
+              : teacher
+                ? 'Готовлю карточку…'
+                : 'Ищу карточку…'
             : teacher
               ? card
                 ? 'Подтвердить и показать ученикам'
-                : 'Создать или открыть карточку ИИ'
-              : 'Открыть проверенную карточку'}
+                : 'Попросить карточку у Тори'
+              : 'Открыть карточку от Тори'}
         </button>
       )}
       {note && <small>{note}</small>}

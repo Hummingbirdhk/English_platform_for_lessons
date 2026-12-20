@@ -160,10 +160,10 @@ export function buildCloudClient(endpoint: string, publicToken: string) {
         signal: AbortSignal.timeout(30000),
       }).catch(() => null);
       if (response?.status === 429)
-        throw new Error('Лимит ИИ исчерпан. Обычные подсказки работают.');
+        throw new Error('Лимит запросов исчерпан. Я всё ещё могу дать быструю подсказку.');
       if (response?.status === 400 || response?.status === 422)
         throw new Error('Переформулируй запрос без личных данных.');
-      if (!response?.ok) throw new Error('ИИ пока недоступен. Попробуй позже.');
+      if (!response?.ok) throw new Error('У меня не получилось подключиться. Попробуй чуть позже.');
       return response.json();
     },
     async signInWithPassword(email: string, password: string) {
