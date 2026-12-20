@@ -259,6 +259,12 @@ export function buildCloudClient(endpoint: string, publicToken: string) {
       const data = (await response.json()) as { signedURL: string };
       return `${endpoint}/storage/v1${data.signedURL}`;
     },
+    async deleteReturning(table: string, query: string) {
+      return restRequest(table, query, {
+        method: 'DELETE',
+        headers: { Prefer: 'return=representation' },
+      });
+    },
     async remove(table: string, query: string) {
       return restRequest<void>(table, query, {
         method: 'DELETE',

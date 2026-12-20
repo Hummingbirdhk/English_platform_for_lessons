@@ -1,8 +1,9 @@
+import type { Word } from './lib/decks';
 import { ToriCard } from './ToriCard';
 import { useEffect, useState } from 'react';
 import { lookup } from './lib/lookup';
 
-export function OpenDictionary({ term }: { term: string }) {
+export function OpenDictionary({ term, add }: { term: string; add: (words: Word[]) => void }) {
   const [state, setState] = useState<
     Awaited<ReturnType<typeof lookup>> | 'idle' | 'loading' | 'error'
   >('idle');
@@ -63,6 +64,23 @@ export function OpenDictionary({ term }: { term: string }) {
               {item.ru && <b lang="ru">{item.ru}</b>}
               <p>{item.definition}</p>
               {item.example && <em>{item.example}</em>}
+              {item.ru && (
+                <button
+                  className="dictionary-filter"
+                  onClick={() =>
+                    add([
+                      {
+                        term,
+                        translation: item.ru,
+                        example: item.example ? { en: item.example } : undefined,
+                        source: state.source,
+                      },
+                    ])
+                  }
+                >
+                  ＋ В набор
+                </button>
+              )}
             </div>
           ))}
           <small>
@@ -89,7 +107,7 @@ export function OpenDictionary({ term }: { term: string }) {
           </small>
         </>
       )}
-      <ToriCard key={term} term={term} />
+      <ToriCard add={add} key={term} term={term} />
     </section>
   );
 }

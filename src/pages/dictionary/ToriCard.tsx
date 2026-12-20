@@ -1,3 +1,4 @@
+import type { Word } from './lib/decks';
 import { useState } from 'react';
 import { useTeacherAuth } from '../../features/teacher-auth/teacherAuthStore';
 import { cloudClient } from '../../shared/config/cloud';
@@ -10,7 +11,7 @@ type Card = {
   collocation: string;
   level: string;
 };
-export function ToriCard({ term }: { term: string }) {
+export function ToriCard({ term, add }: { term: string; add: (words: Word[]) => void }) {
   const { role, status } = useTeacherAuth();
   const teacher = role === 'teacher';
   const [result, setResult] = useState<{ approved: boolean; card: Card } | null>(null);
@@ -47,6 +48,18 @@ export function ToriCard({ term }: { term: string }) {
           <em lang="en">{card.example}</em>
           <p>{card.exampleRu}</p>
           <small>Сочетание · {card.collocation}</small>
+          {result?.approved && (
+            <button
+              className="dictionary-filter"
+              onClick={() =>
+                add([
+                  { term, translation: card.ru, example: { en: card.example, ru: card.exampleRu } },
+                ])
+              }
+            >
+              ＋ В набор
+            </button>
+          )}
         </div>
       )}
       {!result?.approved && (

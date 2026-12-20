@@ -3,6 +3,9 @@ import { loadAllContent } from '../../content/loadContent';
 import { OpenDictionary } from './OpenDictionary';
 import { normalize } from './lib/lookup';
 import './DictionaryPage.css';
+import { Decks } from './Decks';
+import { useTeacherAuth } from '../../features/teacher-auth/teacherAuthStore';
+import { cloudClient } from '../../shared/config/cloud';
 
 const partNames: Record<string, string> = {
   noun: 'существительное',
@@ -21,6 +24,13 @@ const categoryIcons = ['⌂', '✦', '▣', '◈', '✿', '◎', '♧', '◇'];
 const categoryColors = ['pink', 'yellow', 'blue', 'green', 'orange', 'lavender'];
 
 export function DictionaryPage() {
+  const auth = useTeacherAuth();
+  const owner =
+    auth.status === 'authenticated'
+      ? (cloudClient.getSession()?.user.id ?? '')
+      : auth.status === 'checking'
+        ? ''
+        : 'guest';
   const collections = useMemo(
     () =>
       loadAllContent()
@@ -116,224 +126,254 @@ export function DictionaryPage() {
           <span>✳</span>
         </div>
       </section>
-      <div className="dictionary-layout">
-        <section className="dictionary-catalog" aria-label="Поиск слов">
-          <div className="dictionary-controls">
-            <input
-              aria-label="Поиск по словарю"
-              type="search"
-              placeholder="Найти слово, перевод или тему…"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setSelected(null);
-              }}
-            />
-            <select
-              aria-label="Часть речи"
-              value={part}
-              onChange={(e) => {
-                setPart(e.target.value);
-                setSelected(null);
-              }}
-            >
-              <option value="all">Все части речи</option>
-              {types.map((value) => (
-                <option key={value} value={value}>
-                  {partNames[value] ?? value}
-                </option>
-              ))}
-            </select>
-            <button
-              className={onlyFavorites ? 'dictionary-filter active' : 'dictionary-filter'}
-              type="button"
-              onClick={() => setOnlyFavorites((v) => !v)}
-            >
-              ★ Избранное
-            </button>
-          </div>
-          <OpenDictionary key={q} term={q} />
-          <div className="dictionary-section-heading">
-            <h2>Темы словаря</h2>
-            <span>{collections.length} разделов</span>
-          </div>
-          <div className="dictionary-topics">
-            <button
-              type="button"
-              className={topic === 'all' ? 'dictionary-topic selected' : 'dictionary-topic'}
-              onClick={() => {
-                setTopic('all');
-                setSelected(null);
-              }}
-            >
-              <span className="dictionary-topic-icon">◎</span>
-              <strong>Все темы</strong>
-              <small>{entries.length} слов и выражений</small>
-            </button>
-            {collections.slice(0, showAllTopics ? undefined : 7).map((collection, index) => (
-              <button
-                type="button"
-                key={collection.id}
-                className={`dictionary-topic ${categoryColors[index % categoryColors.length]} ${topic === collection.id ? 'selected' : ''}`}
-                onClick={() => {
-                  setTopic(collection.id);
-                  setSelected(null);
-                }}
-              >
-                <span className="dictionary-topic-icon">
-                  {categoryIcons[index % categoryIcons.length]}
-                </span>
-                <strong>{collection.title}</strong>
-                <small>{collection.type === 'vocabulary' ? collection.items.length : 0} слов</small>
-              </button>
-            ))}
-            {collections.length > 7 && (
-              <button
-                type="button"
-                className="dictionary-topic dictionary-more"
-                onClick={() => setShowAllTopics((v) => !v)}
-              >
-                <span className="dictionary-topic-icon">•••</span>
-                <strong>{showAllTopics ? 'Свернуть' : 'Остальные темы'}</strong>
-                <small>
-                  {showAllTopics ? 'Скрыть темы' : `Ещё ${collections.length - 7} разделов`}
-                </small>
-              </button>
-            )}
-          </div>
-          <div className="dictionary-section-heading">
-            <h2>Слова и выражения</h2>
-            <span>{visible.length} записей</span>
-          </div>
-          {visible.length ? (
-            <div className="dictionary-word-list">
-              {visible.slice(0, 120).map((entry) => (
+      <Decks
+        key={owner}
+        owner={owner}
+        speak={speak}
+        favorites={entries.filter((e) => favorites.includes(e.id))}
+        catalog={(add) => (
+          <div className="dictionary-layout">
+            <section className="dictionary-catalog" aria-label="Поиск слов">
+              <div className="dictionary-controls">
+                <input
+                  aria-label="Поиск по словарю"
+                  type="search"
+                  placeholder="Найти слово, перевод или тему…"
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setSelected(null);
+                  }}
+                />
+                <select
+                  aria-label="Часть речи"
+                  value={part}
+                  onChange={(e) => {
+                    setPart(e.target.value);
+                    setSelected(null);
+                  }}
+                >
+                  <option value="all">Все части речи</option>
+                  {types.map((value) => (
+                    <option key={value} value={value}>
+                      {partNames[value] ?? value}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  className={onlyFavorites ? 'dictionary-filter active' : 'dictionary-filter'}
+                  type="button"
+                  onClick={() => setOnlyFavorites((v) => !v)}
+                >
+                  ★ Избранное
+                </button>
+              </div>
+              <OpenDictionary add={add} key={q} term={q} />
+              <div className="dictionary-section-heading">
+                <h2>Темы словаря</h2>
+                <span>{collections.length} разделов</span>
+              </div>
+              <div className="dictionary-topics">
                 <button
                   type="button"
-                  key={entry.id}
-                  className={
-                    focused?.id === entry.id ? 'dictionary-word active' : 'dictionary-word'
-                  }
-                  onClick={() => setSelected(entry.id)}
+                  className={topic === 'all' ? 'dictionary-topic selected' : 'dictionary-topic'}
+                  onClick={() => {
+                    setTopic('all');
+                    setSelected(null);
+                  }}
                 >
-                  <span className="dictionary-word-main">
-                    <strong>{entry.term}</strong>
-                    <span>{entry.translation}</span>
-                  </span>
-                  <small>{entry.topic}</small>
-                  <span aria-hidden="true">›</span>
+                  <span className="dictionary-topic-icon">◎</span>
+                  <strong>Все темы</strong>
+                  <small>{entries.length} слов и выражений</small>
                 </button>
-              ))}
-              {visible.length > 120 && (
-                <p className="dictionary-list-note">
-                  Показаны первые 120 слов. Уточни поиск или выбери тему, чтобы найти остальные.
+                {collections.slice(0, showAllTopics ? undefined : 7).map((collection, index) => (
+                  <button
+                    type="button"
+                    key={collection.id}
+                    className={`dictionary-topic ${categoryColors[index % categoryColors.length]} ${topic === collection.id ? 'selected' : ''}`}
+                    onClick={() => {
+                      setTopic(collection.id);
+                      setSelected(null);
+                    }}
+                  >
+                    <span className="dictionary-topic-icon">
+                      {categoryIcons[index % categoryIcons.length]}
+                    </span>
+                    <strong>{collection.title}</strong>
+                    <small>
+                      {collection.type === 'vocabulary' ? collection.items.length : 0} слов
+                    </small>
+                  </button>
+                ))}
+                {collections.length > 7 && (
+                  <button
+                    type="button"
+                    className="dictionary-topic dictionary-more"
+                    onClick={() => setShowAllTopics((v) => !v)}
+                  >
+                    <span className="dictionary-topic-icon">•••</span>
+                    <strong>{showAllTopics ? 'Свернуть' : 'Остальные темы'}</strong>
+                    <small>
+                      {showAllTopics ? 'Скрыть темы' : `Ещё ${collections.length - 7} разделов`}
+                    </small>
+                  </button>
+                )}
+              </div>
+              <div className="dictionary-section-heading">
+                <h2>Слова и выражения</h2>
+                {visible.length > 1 && visible.length <= 500 && (
+                  <button type="button" className="dictionary-filter" onClick={() => add(visible)}>
+                    ＋ Все в набор
+                  </button>
+                )}
+                <span>{visible.length} записей</span>
+              </div>
+              {visible.length ? (
+                <div className="dictionary-word-list">
+                  {visible.slice(0, 120).map((entry) => (
+                    <div className="wd-word" key={entry.id}>
+                      <button
+                        type="button"
+                        className={
+                          focused?.id === entry.id ? 'dictionary-word active' : 'dictionary-word'
+                        }
+                        onClick={() => setSelected(entry.id)}
+                      >
+                        <span className="dictionary-word-main">
+                          <strong>{entry.term}</strong>
+                          <span>{entry.translation}</span>
+                        </span>
+                        <small>{entry.topic}</small>
+                        <span aria-hidden="true">›</span>
+                      </button>
+                      <button
+                        className="wd-plus"
+                        title="Добавить в набор"
+                        aria-label={'Добавить в набор: ' + entry.term}
+                        onClick={() => add([entry])}
+                      >
+                        ＋
+                      </button>
+                    </div>
+                  ))}
+                  {visible.length > 120 && (
+                    <p className="dictionary-list-note">
+                      Показаны первые 120 слов. Уточни поиск или выбери тему, чтобы найти остальные.
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <p className="dictionary-empty">
+                  Ничего не найдено. Попробуй другой запрос или тему.
                 </p>
               )}
-            </div>
-          ) : (
-            <p className="dictionary-empty">Ничего не найдено. Попробуй другой запрос или тему.</p>
-          )}
-        </section>
-        <aside className="dictionary-detail" aria-label="Карточка слова">
-          {focused ? (
-            <>
-              <div className="dictionary-detail-top">
-                <span>
-                  Слово {currentIndex + 1} из {visible.length}
-                </span>
-                <div>
-                  <button
-                    type="button"
-                    disabled={currentIndex <= 0}
-                    onClick={() => setSelected(visible[currentIndex - 1].id)}
-                    aria-label="Предыдущее слово"
-                  >
-                    ‹
-                  </button>
-                  <button
-                    type="button"
-                    disabled={currentIndex >= visible.length - 1}
-                    onClick={() => setSelected(visible[currentIndex + 1].id)}
-                    aria-label="Следующее слово"
-                  >
-                    ›
-                  </button>
-                </div>
-              </div>
-              <div className="dictionary-detail-title">
-                <h2>{focused.term}</h2>
-                <button
-                  type="button"
-                  aria-label="Прослушать слово"
-                  onClick={() => speak(focused.term)}
-                >
-                  ◖))
-                </button>
-                <button
-                  type="button"
-                  aria-label="Добавить в избранное"
-                  className={favorites.includes(focused.id) ? 'saved' : ''}
-                  onClick={() => toggleFavorite(focused.id)}
-                >
-                  {favorites.includes(focused.id) ? '★' : '☆'}
-                </button>
-              </div>
-              <div className="dictionary-tags">
-                <span>
-                  {partNames[focused.partOfSpeech ?? ''] ?? focused.partOfSpeech ?? 'выражение'}
-                </span>
-                <span>{focused.topic}</span>
-              </div>
-              {focused.pronunciation && (
-                <p className="dictionary-pronunciation">{focused.pronunciation}</p>
-              )}
-              <p className="dictionary-translation">{focused.translation}</p>
-              {focused.example ? (
-                <section className="dictionary-examples">
-                  <h3>Пример употребления</h3>
-                  <div>
-                    <strong>{focused.example.en}</strong>
-                    <p>{focused.example.ru}</p>
+            </section>
+            <aside className="dictionary-detail" aria-label="Карточка слова">
+              {focused ? (
+                <>
+                  <div className="dictionary-detail-top">
+                    <span>
+                      Слово {currentIndex + 1} из {visible.length}
+                    </span>
+                    <div>
+                      <button
+                        type="button"
+                        disabled={currentIndex <= 0}
+                        onClick={() => setSelected(visible[currentIndex - 1].id)}
+                        aria-label="Предыдущее слово"
+                      >
+                        ‹
+                      </button>
+                      <button
+                        type="button"
+                        disabled={currentIndex >= visible.length - 1}
+                        onClick={() => setSelected(visible[currentIndex + 1].id)}
+                        aria-label="Следующее слово"
+                      >
+                        ›
+                      </button>
+                    </div>
                   </div>
-                </section>
-              ) : (
-                <p className="dictionary-source-note">В этой подборке нет примера.</p>
-              )}
-              {normalize(focused.term) !== q && (
-                <OpenDictionary key={focused.id} term={normalize(focused.term)} />
-              )}
-              {focused.collocations?.length ? (
-                <section className="dictionary-collocations">
-                  <h3>Устойчивые сочетания</h3>
-                  {normalize(focused.term) !== q && (
-                    <OpenDictionary key={focused.id} term={normalize(focused.term)} />
+                  <div className="dictionary-detail-title">
+                    <h2>{focused.term}</h2>
+                    <button
+                      type="button"
+                      aria-label="Прослушать слово"
+                      onClick={() => speak(focused.term)}
+                    >
+                      ◖))
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Добавить в избранное"
+                      className={favorites.includes(focused.id) ? 'saved' : ''}
+                      onClick={() => toggleFavorite(focused.id)}
+                    >
+                      {favorites.includes(focused.id) ? '★' : '☆'}
+                    </button>
+                  </div>
+                  <div className="dictionary-tags">
+                    <span>
+                      {partNames[focused.partOfSpeech ?? ''] ?? focused.partOfSpeech ?? 'выражение'}
+                    </span>
+                    <span>{focused.topic}</span>
+                  </div>
+                  {focused.pronunciation && (
+                    <p className="dictionary-pronunciation">{focused.pronunciation}</p>
                   )}
-                  {focused.collocations.map((item) => (
-                    <span key={item}>{item}</span>
-                  ))}
-                </section>
-              ) : null}
-              <div className="dictionary-detail-actions">
-                <button type="button" onClick={() => toggleFavorite(focused.id)}>
-                  {favorites.includes(focused.id) ? '★ В избранном' : '☆ Сохранить слово'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (currentIndex < visible.length - 1)
-                      setSelected(visible[currentIndex + 1].id);
-                  }}
-                  disabled={currentIndex >= visible.length - 1}
-                >
-                  Следующее слово →
-                </button>
-              </div>
-            </>
-          ) : (
-            <p>Выбери слово, чтобы увидеть перевод и информацию о нём.</p>
-          )}
-        </aside>
-      </div>
+                  <p className="dictionary-translation">{focused.translation}</p>
+                  <button
+                    className="dictionary-filter active"
+                    type="button"
+                    onClick={() => add([focused])}
+                  >
+                    ＋ В набор карточек
+                  </button>
+                  {focused.example ? (
+                    <section className="dictionary-examples">
+                      <h3>Пример употребления</h3>
+                      <div>
+                        <strong>{focused.example.en}</strong>
+                        <p>{focused.example.ru}</p>
+                      </div>
+                    </section>
+                  ) : (
+                    <p className="dictionary-source-note">В этой подборке нет примера.</p>
+                  )}
+                  {normalize(focused.term) !== q && (
+                    <OpenDictionary add={add} key={focused.id} term={normalize(focused.term)} />
+                  )}
+                  {focused.collocations?.length ? (
+                    <section className="dictionary-collocations">
+                      <h3>Устойчивые сочетания</h3>
+                      {focused.collocations.map((item) => (
+                        <span key={item}>{item}</span>
+                      ))}
+                    </section>
+                  ) : null}
+                  <div className="dictionary-detail-actions">
+                    <button type="button" onClick={() => toggleFavorite(focused.id)}>
+                      {favorites.includes(focused.id) ? '★ В избранном' : '☆ Сохранить слово'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (currentIndex < visible.length - 1)
+                          setSelected(visible[currentIndex + 1].id);
+                      }}
+                      disabled={currentIndex >= visible.length - 1}
+                    >
+                      Следующее слово →
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <p>Выбери слово, чтобы увидеть перевод и информацию о нём.</p>
+              )}
+            </aside>
+          </div>
+        )}
+      />
     </main>
   );
 }
