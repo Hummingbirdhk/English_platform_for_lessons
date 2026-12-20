@@ -404,3 +404,13 @@
     transform: translateX(0) scaleX(-1);
   }
 }
+.mt-reply .mt-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mt-reply .mt-text strong {
+  font-weight: 800;
+}
+.mt-reply .mt-text em {
+  font-style: italic;
+}

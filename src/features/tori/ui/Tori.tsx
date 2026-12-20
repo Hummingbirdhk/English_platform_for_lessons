@@ -1,3 +1,4 @@
+import { ToriText } from './ToriText';
 import { Link } from 'react-router-dom';
 import type { useTori } from '../controller/useTori';
 import './tori.css';
@@ -91,7 +92,7 @@ export function ToriView({ launcher, field, chat, ...p }: ReturnType<typeof useT
               <div key={i}>
                 <div className="mt-mine">{m.question}</div>
                 <div className="mt-reply">
-                  {m.text}
+                  <ToriText text={m.text} />
                   {m.links.map((l) => (
                     <Link key={l.to} to={l.to} onClick={p.close}>
                       {l.title} <span>↗</span>
