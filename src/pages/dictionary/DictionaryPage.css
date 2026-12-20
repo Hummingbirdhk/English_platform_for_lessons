@@ -366,3 +366,30 @@
     font-size: 23px;
   }
 }
+.dictionary-online {
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.dictionary-online button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.dictionary-online div {
+  margin: 10px 0;
+  padding: 14px;
+  background: #f5f5ff;
+  border-radius: 16px;
+}
+.dictionary-online small {
+  display: block;
+  color: #57546a;
+  margin: 5px 0;
+}
+.dictionary-online p {
+  margin: 4px 0;
+}
+.dictionary-online strong {
+  font-size: 22px;
+}

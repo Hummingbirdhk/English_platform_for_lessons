@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { loadAllContent } from '../../content/loadContent';
+import { OpenDictionary } from './OpenDictionary';
+import { normalize } from './lib/lookup';
 import './DictionaryPage.css';
 
 const partNames: Record<string, string> = {
@@ -22,9 +24,7 @@ export function DictionaryPage() {
   const collections = useMemo(
     () =>
       loadAllContent()
-        .materials.filter(
-          (item) => item.type === 'vocabulary' && item.tags.includes('excel-import'),
-        )
+        .materials.filter((item) => item.type === 'vocabulary')
         .sort((a, b) => a.title.localeCompare(b.title, 'ru')),
     [],
   );
@@ -55,21 +55,25 @@ export function DictionaryPage() {
   });
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [showAllTopics, setShowAllTopics] = useState(false);
+  const q = normalize(search);
   const visible = useMemo(
     () =>
-      entries.filter((entry) => {
-        const q = search.trim().toLocaleLowerCase();
-        return (
-          (topic === 'all' || entry.collectionId === topic) &&
-          (part === 'all' || entry.partOfSpeech === part) &&
-          (!onlyFavorites || favorites.includes(entry.id)) &&
-          (!q ||
-            [entry.term, entry.translation, entry.topic].some((v) =>
-              v.toLocaleLowerCase().includes(q),
-            ))
-        );
-      }),
-    [entries, search, topic, part, onlyFavorites, favorites],
+      entries
+        .filter((entry) => {
+          return (
+            (topic === 'all' || entry.collectionId === topic) &&
+            (part === 'all' || entry.partOfSpeech === part) &&
+            (!onlyFavorites || favorites.includes(entry.id)) &&
+            (!q ||
+              [entry.term, entry.translation, entry.topic].some((v) => normalize(v).includes(q)))
+          );
+        })
+        .sort(
+          (a, b) =>
+            Number(normalize(b.term) === q) - Number(normalize(a.term) === q) ||
+            (q ? Number(!!b.example) - Number(!!a.example) : 0),
+        ),
+    [entries, q, topic, part, onlyFavorites, favorites],
   );
   const focused = visible.find((item) => item.id === selected) ?? visible[0];
   const currentIndex = focused ? visible.findIndex((item) => item.id === focused.id) : -1;
@@ -148,6 +152,7 @@ export function DictionaryPage() {
               ★ Избранное
             </button>
           </div>
+          <OpenDictionary key={q} term={q} />
           <div className="dictionary-section-heading">
             <h2>Темы словаря</h2>
             <span>{collections.length} разделов</span>
@@ -292,13 +297,17 @@ export function DictionaryPage() {
                   </div>
                 </section>
               ) : (
-                <p className="dictionary-source-note">
-                  В исходной выгрузке пример для этого слова не указан.
-                </p>
+                <p className="dictionary-source-note">В этой подборке нет примера.</p>
+              )}
+              {normalize(focused.term) !== q && (
+                <OpenDictionary key={focused.id} term={normalize(focused.term)} />
               )}
               {focused.collocations?.length ? (
                 <section className="dictionary-collocations">
                   <h3>Устойчивые сочетания</h3>
+                  {normalize(focused.term) !== q && (
+                    <OpenDictionary key={focused.id} term={normalize(focused.term)} />
+                  )}
                   {focused.collocations.map((item) => (
                     <span key={item}>{item}</span>
                   ))}
