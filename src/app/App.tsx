@@ -14,7 +14,10 @@ function AuthenticatedShell() {
     <AppShell studentId={studentId}>
       <AppRoutes />
       <Suspense fallback={null}>
-        <Tori key={studentId ?? auth.role ?? 'guest'} />
+        <Tori
+          role={auth.status === 'authenticated' ? auth.role : null}
+          key={studentId ?? auth.role ?? 'guest'}
+        />
       </Suspense>
     </AppShell>
   );

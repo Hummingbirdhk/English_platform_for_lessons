@@ -1,0 +1,71 @@
+import { useState } from 'react';
+import { useTeacherAuth } from '../../features/teacher-auth/teacherAuthStore';
+import { cloudClient } from '../../shared/config/cloud';
+
+type Card = {
+  ru: string;
+  example: string;
+  exampleRu: string;
+  definition: string;
+  collocation: string;
+  level: string;
+};
+export function ToriCard({ term }: { term: string }) {
+  const { role, status } = useTeacherAuth();
+  const teacher = role === 'teacher';
+  const [result, setResult] = useState<{ approved: boolean; card: Card } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState('');
+  if (status !== 'authenticated' || !role) return null;
+  async function ask(kind: 'card' | 'approve' | 'read') {
+    setBusy(true);
+    setNote('');
+    try {
+      const response = await cloudClient.tori({ kind, term });
+      if (response.card && (response.approved || teacher)) {
+        setResult({ approved: !!response.approved, card: response.card });
+      } else setNote('Проверенной карточки пока нет. Попробуй открытый словарь.');
+    } catch (e) {
+      setNote(e instanceof Error ? e.message : 'Попробуй позже.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  const card = result?.card;
+  return (
+    <>
+      {card && (teacher || result?.approved) && (
+        <div>
+          <small>
+            {result?.approved
+              ? 'Проверено преподавателем'
+              : 'Черновик ИИ · проверь перевод и пример'}{' '}
+            · ≈ {card.level}
+          </small>
+          <b>{card.ru}</b>
+          <p lang="en">{card.definition}</p>
+          <em lang="en">{card.example}</em>
+          <p>{card.exampleRu}</p>
+          <small>Сочетание · {card.collocation}</small>
+        </div>
+      )}
+      {!result?.approved && (
+        <button
+          type="button"
+          className="dictionary-filter"
+          disabled={busy}
+          onClick={() => ask(teacher ? (card ? 'approve' : 'card') : 'read')}
+        >
+          {busy
+            ? 'Подожди…'
+            : teacher
+              ? card
+                ? 'Подтвердить и показать ученикам'
+                : 'Создать или открыть карточку ИИ'
+              : 'Открыть проверенную карточку'}
+        </button>
+      )}
+      {note && <small>{note}</small>}
+    </>
+  );
+}

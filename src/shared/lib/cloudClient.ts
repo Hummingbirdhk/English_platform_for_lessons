@@ -135,6 +135,37 @@ export function buildCloudClient(endpoint: string, publicToken: string) {
   return {
     configured,
     getSession: () => session,
+    async tori(body: Record<string, unknown>): Promise<{
+      text?: string;
+      approved?: boolean;
+      card?: {
+        ru: string;
+        example: string;
+        exampleRu: string;
+        definition: string;
+        collocation: string;
+        level: string;
+      };
+    }> {
+      const active = await getValidSession().catch(() => null);
+      if (!configured || !active) throw new Error('Войди в кабинет ещё раз.');
+      const response = await fetch(endpoint + '/functions/v1/tori-ai', {
+        method: 'POST',
+        headers: {
+          apikey: publicToken,
+          Authorization: 'Bearer ' + active.accessToken,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(30000),
+      }).catch(() => null);
+      if (response?.status === 429)
+        throw new Error('Лимит ИИ исчерпан. Обычные подсказки работают.');
+      if (response?.status === 400 || response?.status === 422)
+        throw new Error('Переформулируй запрос без личных данных.');
+      if (!response?.ok) throw new Error('ИИ пока недоступен. Попробуй позже.');
+      return response.json();
+    },
     async signInWithPassword(email: string, password: string) {
       const response = await authRequest('token?grant_type=password', { email, password });
       const next = mapAuthResponse((await response.json()) as AuthResponse);

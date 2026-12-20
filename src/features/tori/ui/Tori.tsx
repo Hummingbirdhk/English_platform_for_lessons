@@ -111,6 +111,21 @@ export function ToriView({ launcher, field, chat, ...p }: ReturnType<typeof useT
                 {q}
               </button>
             ))}
+            {p.role && (p.lesson || p.role === 'teacher') && (
+              <button
+                type="button"
+                disabled={p.thinking || (!p.lesson && !p.draft.trim())}
+                onClick={p.askAI}
+              >
+                {p.thinking
+                  ? 'Думаю…'
+                  : p.role === 'teacher' && p.draft.trim()
+                    ? 'Спросить ИИ'
+                    : p.lesson
+                      ? 'Подсказка ИИ'
+                      : 'Спросить ИИ'}
+              </button>
+            )}
           </div>
           <form
             onSubmit={(e) => {
@@ -135,7 +150,7 @@ export function ToriView({ launcher, field, chat, ...p }: ReturnType<typeof useT
             <button type="button" onClick={p.toggleQuiet} aria-pressed={p.quiet}>
               Тихий режим {p.quiet ? 'вкл.' : 'выкл.'}
             </button>
-            <span>Поиск по платформе</span>
+            <span>{p.role === 'teacher' ? 'ИИ · без личных данных' : 'Поиск по платформе'}</span>
           </footer>
         </section>
       )}

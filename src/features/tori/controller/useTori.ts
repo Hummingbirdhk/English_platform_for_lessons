@@ -1,3 +1,4 @@
+import { cloudClient } from '../../../shared/config/cloud';
 import { observeAnswers } from './observeAnswers';
 import { activity } from './activity';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -12,7 +13,7 @@ function quietMode() {
     return false;
   }
 }
-export function useTori() {
+export function useTori(role: 'teacher' | 'student' | null = null) {
   const { pathname } = useLocation();
   const lesson = pathname.startsWith('/lesson/');
   const [quiet, setQuiet] = useState(quietMode);
@@ -88,6 +89,36 @@ export function useTori() {
     } catch {
       /* Keep the setting for this visit. */
     }
+  }
+  const [thinking, setThinking] = useState(false);
+  async function askAI() {
+    if (!role || thinking) return;
+    const free = role === 'teacher' && !!draft.trim();
+    const question = free ? draft.trim() : 'Объясни задание иначе';
+    const current = activity(pathname);
+    const id = pathname.slice(8);
+    const job = free
+      ? { kind: 'chat', question }
+      : {
+          kind: 'hint',
+          lesson: id.startsWith('practice-') ? 'practice' : id,
+          step: Math.max(0, current.step),
+        };
+    setThinking(true);
+    if (free) setDraft('');
+    let text = '';
+    try {
+      const data = await cloudClient.tori(job);
+      text = data.text ? 'Тори · ИИ — ' + data.text : 'Попробуй ещё раз.';
+    } catch (error) {
+      text =
+        (error instanceof Error ? error.message : 'ИИ недоступен.') +
+        (lesson ? ' ' + (chatClue || current.lines[0]) : '');
+    } finally {
+      setThinking(false);
+    }
+    if (previous.current === pathname)
+      setMessages((old) => [...old.slice(-11), { question, text, links: [] }]);
   }
   function send(raw: string) {
     const question = raw.trim();
@@ -257,6 +288,9 @@ export function useTori() {
     close,
     toggleQuiet,
     send,
+    role,
+    askAI,
+    thinking,
     setDraft,
   };
 }

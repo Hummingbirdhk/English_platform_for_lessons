@@ -1,3 +1,4 @@
+import { ToriCard } from './ToriCard';
 import { useEffect, useState } from 'react';
 import { lookup } from './lib/lookup';
 
@@ -88,6 +89,7 @@ export function OpenDictionary({ term }: { term: string }) {
           </small>
         </>
       )}
+      <ToriCard key={term} term={term} />
     </section>
   );
 }
