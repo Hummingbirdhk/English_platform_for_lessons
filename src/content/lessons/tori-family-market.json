@@ -1,0 +1,14 @@
+{
+  "id": "tori-family-market",
+  "title": "За покупками с Тори · Урок 3",
+  "level": "A1",
+  "topic": "2 класс · 30 минут. Построй замок из букв, разложи фрукты и овощи по корзинкам и собери обед для семьи Тори. В восьми играх потренируй чтение, a/an и is/are.",
+  "sections": [
+    {
+      "id": "family-market",
+      "type": "embed",
+      "src": "./interactive/tori-family-market/index.html",
+      "title": "За покупками с Тори · Market Day"
+    }
+  ]
+}
