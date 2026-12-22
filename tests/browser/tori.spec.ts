@@ -21,7 +21,7 @@ test('Feelings opens from the lesson library with all ten activities, theory and
   page,
 }) => {
   await page.goto('#/lessons');
-  await page.getByRole('link', { name: /Открыть урок.*Feelings/ }).click();
+  await page.getByRole('link', { name: /Открыть урок.*Feelings · Tori/ }).click();
   const lesson = page.frameLocator('iframe[src*="interactive/tori/"]');
   await expect(lesson.locator('nav button')).toHaveCount(10);
   await expect(lesson.locator('h1')).toContainText('feel?');
@@ -48,4 +48,24 @@ test('Feelings opens from the lesson library with all ten activities, theory and
     if (name === 'One rule')
       await expect(lesson.getByText('Linking verb + adjective')).toBeVisible();
   }
+});
+
+test('Feelings Part 2 opens all four audio clips from the library', async ({ page }) => {
+  await page.goto('#/lessons');
+  await page.getByRole('link', { name: /Открыть урок.*Feelings Part 2/ }).click();
+  const lesson = page.frameLocator('iframe[src*="tori-feelings-2/"]');
+  await expect(lesson.locator('nav button')).toHaveCount(10);
+  await lesson.locator('nav').getByText('Stories').click();
+  await lesson.getByRole('button', { name: '02 · Four voices', exact: true }).click();
+  const audio = lesson.locator('#listenBox audio');
+  await expect(audio).toHaveJSProperty('paused', true);
+  for (const [i, start] of [0, 36, 85, 120].entries()) {
+    await lesson.getByRole('button', { name: '▶ ' + (i + 1), exact: true }).click();
+    await expect(audio).toHaveJSProperty('paused', false);
+    await expect
+      .poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime))
+      .toBeGreaterThan(start);
+  }
+  await lesson.locator('nav').getByText('Grammar').click();
+  await expect(lesson.locator('nav button.on')).toHaveText('Grammar');
 });
