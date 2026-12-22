@@ -58,6 +58,7 @@ export function LessonPage() {
   if (
     [
       'tori-feelings',
+      'tori-feelings-2',
       'tori-family-cafe',
       'tori-family-market',
       'tori-picnic',
