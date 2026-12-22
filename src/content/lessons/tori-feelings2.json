@@ -1,0 +1,14 @@
+{
+  "id": "tori-feelings-2",
+  "title": "Feelings Part 2 · Difficult Situations",
+  "level": "B1",
+  "topic": "90 минут · Четыре истории о сложных ситуациях, прилагательные на -ed и -ing, поддержка Тори и письмо другу.",
+  "sections": [
+    {
+      "id": "difficult-situations",
+      "type": "embed",
+      "src": "./interactive/tori-feelings-2/index.html",
+      "title": "Feelings Part 2 · Difficult Situations"
+    }
+  ]
+}
