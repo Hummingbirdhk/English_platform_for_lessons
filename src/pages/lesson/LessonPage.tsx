@@ -59,6 +59,7 @@ export function LessonPage() {
     [
       'tori-feelings',
       'tori-feelings-2',
+      'vlog-club',
       'tori-family-cafe',
       'tori-family-market',
       'tori-picnic',

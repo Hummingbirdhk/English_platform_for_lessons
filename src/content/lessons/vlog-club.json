@@ -1,0 +1,14 @@
+{
+  "id": "vlog-club",
+  "title": "Vlog Club · Usually or right now?",
+  "level": "A2",
+  "topic": "30 минут · Present Simple и Present Continuous. Собираем фразы, читаем о юных видеоблогерах и записываем приветствие для своего влога.",
+  "sections": [
+    {
+      "id": "vlog-studio",
+      "type": "embed",
+      "src": "./interactive/vlog-club/index.html",
+      "title": "Vlog Club · Usually or right now?"
+    }
+  ]
+}
