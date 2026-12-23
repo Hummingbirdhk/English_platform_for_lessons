@@ -902,6 +902,94 @@
         gap: 6px;
       }
     }
+    .raceTrack {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+    .tile {
+      background: #fffcf6;
+      border: 1.6px solid;
+      border-radius: 16px;
+      box-shadow: 0 3px;
+      padding: 8px;
+      min-height: 77px;
+    }
+    .tile small {
+      font-size: 16px;
+    }
+    .begin {
+      background: var(--pink);
+    }
+    .win {
+      background: var(--lime);
+    }
+    .target {
+      outline: 4px dashed var(--purple);
+      outline-offset: -5px;
+    }
+    .pawn {
+      display: inline-grid;
+      place-items: center;
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      font: 18px Soft;
+      box-shadow: 0 2px var(--ink);
+    }
+    .p0 {
+      background: #693ad0;
+      color: white;
+    }
+    .p1 {
+      background: #ff9daf;
+    }
+    .die {
+      font: 50px/1.1 Arial;
+      color: #6442cd;
+    }
+    .qcard {
+      display: block;
+      width: 100%;
+      margin: 12px 0;
+      text-align: left;
+      font:
+        18px/1.35 DM,
+        Arial;
+    }
+    .grid > .panel {
+      margin-top: 0;
+    }
+    .slot {
+      min-height: 66px;
+    }
+    .slot.yes:before {
+      content: '✓';
+    }
+    .slot.no:before {
+      content: '↺';
+    }
+    @media (max-width: 600px) {
+      .tile {
+        min-height: 55px;
+        padding: 5px;
+      }
+      .pawn {
+        width: 23px;
+        height: 23px;
+        font-size: 14px;
+      }
+      .tile small {
+        font-size: 13px;
+      }
+      .raceTrack {
+        gap: 5px;
+      }
+      .qcard {
+        font-size: 16px;
+      }
+    }
   </style>
   <main>
     <header>
@@ -1187,7 +1275,18 @@
     try {
       state = JSON.parse(localStorage.getItem('victoriaVlog3')) || {};
     } catch {}
+    if (!state.v2) {
+      for (let i of [5, 4]) {
+        state[i + 1] = state[i];
+        state['check' + (i + 1)] = state['check' + i];
+        delete state[i];
+        delete state['check' + i];
+      }
+      state.v2 = true;
+      save();
+    }
     function save() {
+      state.v2 = true;
       try {
         localStorage.setItem('victoriaVlog3', JSON.stringify(state));
       } catch {}
@@ -1197,17 +1296,19 @@
         '01 · Build it',
         '02 · Choose',
         '03 · Studio chat',
-        '04 · Read',
-        '05 · Find it',
+        '04 · Play',
+        '05 · Read',
+        '06 · Find it',
         'Finish',
       ],
-      mins = [1, 5, 5, 4, 9, 5, 1],
+      mins = [1, 6, 4, 3, 5, 7, 3, 1],
       plans = [
         'Назови, что обычно делаешь утром в субботу.',
-        'Собери пять фраз. Прочитай вопросы с правильной интонацией.',
+        'Собери десять фраз. Прочитай вопросы с правильной интонацией.',
         'Выбери форму глагола и объясни, что помогло выбрать время.',
-        'Соедини пять пар реплик. Вдвоём прочитайте диалоги по ролям.',
-        'Прочитай статью за четыре минуты. За пять минут проверь утверждения и исправь неверные.',
+        'Соедини десять пар реплик. Вдвоём прочитайте диалоги по ролям.',
+        'Сыграйте в гонку. За верный ответ передвинь фишку на число, выпавшее на кубике.',
+        'Прочитай статью за четыре минуты. За три минуты проверь утверждения и исправь неверные.',
         'Ответь вслух и найди в тексте доказательство для каждого ответа.',
         'Сравни свою обычную субботу с сегодняшним днём.',
       ],
@@ -1216,6 +1317,7 @@
         'В вопросе с действием прямо сейчас поставь am, is или are перед человеком. В вопросе о привычке выбери do или does.',
         'Представь, что смотришь прямой эфир. Что видно в кадре? А что ты знаешь о привычках ведущего?',
         'How often спрашивает о частоте, why — о причине, whose — о владельце.',
+        'Usually — расскажи о привычке. Right now — представь, что ты прямо в кадре. Выбери один вопрос и ответь вслух.',
         'Сначала найди имена. Кто из ребят снимает видео, кто учится, а кто пока только мечтает?',
         'Найди в вопросе ключевое слово. В тексте та же мысль может быть выражена другими словами.',
         'Попробуй связать две части словом but.',
@@ -1247,7 +1349,7 @@
     }
     function guide() {
       modal(
-        '<h3>Vlog Club · 30 минут</h3><p>Нажми на таймер, чтобы запустить или приостановить его.</p>' +
+        '<h3>Vlog Club · 30 минут</h3><p>Нажми на таймер, чтобы запустить или приостановить его. Для 30 минут работайте в паре по очереди. Если обсуждаете каждую ошибку, оставьте пункты 6–10 для повторения.</p>' +
           plans
             .map(
               (s, i) =>
@@ -1351,7 +1453,291 @@
       ['Does Jo edit the clips herself?', 'No, her dad helps her with that.'],
       ['What’s moving in the background?', 'It’s my cat. He’s chasing a fly!'],
     ];
-    const order = [3, 0, 4, 2, 1];
+    build.push(
+      ['My friends|don’t|watch|horror films', '.', 'Мои друзья не смотрят ужастики.'],
+      ['Is|your dog|wearing|sunglasses', '?', 'На твоей собаке сейчас солнечные очки?'],
+      ['Who|does|Mia|usually interview', '?', 'У кого Миа обычно берёт интервью?'],
+      ['The twins|are|making|a silly face', '.', 'Близнецы сейчас корчат смешную рожицу.'],
+      ['Leo|never|shares|his password', '.', 'Лео никогда не делится своим паролем.'],
+    );
+    forms.push(
+      [
+        'You usually wear blue. Why ___ a green hat today?',
+        'do you wear',
+        'are you wearing',
+        1,
+        'Сегодня на тебе другая шапка. Спроси о том, что видишь сейчас.',
+      ],
+      [
+        'How often ___ your little sister appear in your videos?',
+        'does',
+        'is',
+        0,
+        'How often спрашивает о привычке. Сестра — she, а appear стоит в начальной форме.',
+      ],
+    );
+    pairs.push(
+      [
+        'Where do you usually film your cooking videos?',
+        'In my grandma’s kitchen. The light is great there.',
+      ],
+      ['Are you streaming live right now?', 'No, I’m just practising. Nobody can see me yet.'],
+      ['How long does it take to edit one clip?', 'About an hour, sometimes two.'],
+      ['Who is holding the microphone?', 'My cousin Sam. You can see his hand!'],
+      ['What do you do when you forget a line?', 'I take a deep breath and start again.'],
+    );
+    const order = [3, 8, 4, 0, 6, 9, 1, 5, 2, 7];
+    const cards = [
+      [
+        'What do you do every day that would look funny in slow motion?',
+        'What song do you usually sing when nobody can hear you?',
+      ],
+      [
+        'You’re live on the Moon. What are you wearing?',
+        'A penguin is in your kitchen. What is it eating?',
+      ],
+      [
+        'What does your best friend do when you tell a terrible joke?',
+        'What does your family usually do when the Wi-Fi stops working?',
+      ],
+      [
+        'You’re filming a silent disco. What are the dancers doing?',
+        'Your cat is in an online lesson. What is it doing on camera?',
+      ],
+      [
+        'What do you usually do first when you get home?',
+        'What do you never share with your friends? Why?',
+      ],
+      [
+        'Look around. What is someone near you doing right now?',
+        'What are you doing with your hands right now?',
+      ],
+      [
+        'You run a school for superheroes. What do students practise every day?',
+        'You have a pet dragon. Where does it usually sleep?',
+      ],
+      [
+        'Your backpack is moving. What is moving inside?',
+        'You’re making a giant pizza. What are you putting on it?',
+      ],
+      [
+        'What do you usually do when your alarm rings?',
+        'What does your favourite vlogger usually talk about?',
+      ],
+      [
+        'A robot is doing your homework. What is it getting wrong?',
+        'Your teacher is in a superhero film. Who is your teacher saving?',
+      ],
+      [
+        'What do you usually do while you wait for a friend?',
+        'What do you always pack for a long trip?',
+      ],
+      [
+        'You’re invisible for one minute. What are you doing?',
+        'Someone is knocking on your window. Who is it and what are they holding?',
+      ],
+      ['What do you do when you can’t sleep?', 'What videos do you watch when you need a laugh?'],
+      [
+        'Your shoes are talking. What are they saying?',
+        'A monkey has your camera. What is it filming?',
+      ],
+      [
+        'You live in a video game. How do you earn extra lives?',
+        'What does a vampire usually order at your café?',
+      ],
+      [
+        'You’re on a cooking show. Why is your partner laughing?',
+        'You’re in a submarine. What is swimming past your window?',
+      ],
+    ];
+    const players = ['Игрок 1', 'Игрок 2'],
+      dice = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+    function race() {
+      return (state.game ??= {
+        pos: [0, 0],
+        turn: 0,
+        round: 0,
+        roll: 0,
+        choice: -1,
+        left: 300000,
+        until: 0,
+        result: '',
+        start: Math.floor(Math.random() * 8) * 2,
+      });
+    }
+    function showTime(g) {
+      let n = Math.ceil(g.left / 1000);
+      return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
+    }
+    function settle(g) {
+      g.until = 0;
+      g.result =
+        g.pos[0] === g.pos[1]
+          ? 'Ничья!'
+          : 'Победил ' + players[Number(g.pos[1] > g.pos[0])].toLowerCase() + '!';
+      save();
+      if (page === 4) {
+        draw();
+        cheer();
+      }
+    }
+    function syncGame() {
+      let g = state.game;
+      if (!g?.until) return;
+      g.left = Math.max(0, g.until - Date.now());
+      if (!g.left) return settle(g);
+      if ($('gameTime')) $('gameTime').textContent = showTime(g);
+    }
+    setInterval(syncGame, 250);
+    function pauseGame() {
+      syncGame();
+      let g = race();
+      if (g.result) return;
+      g.until = g.until ? 0 : Date.now() + g.left;
+      save();
+      draw();
+    }
+    function rollDice() {
+      syncGame();
+      let g = race();
+      if (g.roll || g.result) return;
+      if (!g.until) g.until = Date.now() + g.left;
+      g.roll = 1 + Math.floor(Math.random() * 6);
+      save();
+      draw();
+    }
+    function pickCard(i) {
+      syncGame();
+      let g = race();
+      if (!g.until || !g.roll) return;
+      g.choice = i;
+      save();
+      draw();
+    }
+    function judge(ok) {
+      syncGame();
+      let g = race();
+      if (!g.until || g.choice < 0) return;
+      let t = g.turn;
+      if (ok) g.pos[t] = Math.min(15, g.pos[t] + g.roll);
+      g.last = players[t] + (ok ? ' → ' + g.pos[t] : ' · пропуск хода');
+      if (g.pos[t] === 15) return settle(g);
+      g.turn = 1 - t;
+      g.round++;
+      g.roll = 0;
+      g.choice = -1;
+      save();
+      draw();
+      cheer(ok);
+    }
+    function resetBoard() {
+      if (confirm('Начать новую партию? Ответы в других заданиях останутся.')) {
+        delete state.game;
+        save();
+        draw();
+      }
+    }
+    function boardGame() {
+      let g = race(),
+        t = g.turn,
+        id = (g.start + g.round) % cards.length;
+      if (g.round % 4 >= 2) id = id % 2 === 0 ? id + 1 : id - 1;
+      let track = [15, 14, 13, 12, 8, 9, 10, 11, 7, 6, 5, 4, 0, 1, 2, 3]
+        .map(
+          (n) =>
+            '<div class="tile ' +
+            (n === 0 ? 'begin' : n === 15 ? 'win' : '') +
+            ' ' +
+            (g.roll && !g.result && Math.min(15, g.pos[t] + g.roll) === n ? 'target' : '') +
+            '"><small>' +
+            (n === 0
+              ? 'Start'
+              : n === 15
+                ? '15 ★'
+                : n + ([3, 7, 11].includes(n) ? ' ↑' : Math.floor(n / 4) % 2 ? ' ←' : ' →')) +
+            '</small><div>' +
+            g.pos
+              .map((v, i) =>
+                v === n ? '<span class="pawn p' + i + '">' + (i + 1) + '</span>' : '',
+              )
+              .join('') +
+            '</div></div>',
+        )
+        .join('');
+      let paused = !g.until && !!(g.roll || g.round);
+      let prompt = g.result
+        ? '<h3>★ ' + g.result + '</h3><p>Фишки на поле · ' + g.pos.join(' : ') + '</p>'
+        : paused
+          ? '<h3>Пауза</h3>' + btn('Продолжить игру', 'pauseGame()', 'cta')
+          : !g.roll
+            ? '<p>Брось кубик, выбери вопрос и ответь полным предложением. Партнёр проверяет время и форму глагола.</p>' +
+              btn('⚄　Бросить кубик', 'rollDice()', 'cta')
+            : '<div class="row"><span class="die">' +
+              dice[g.roll - 1] +
+              '</span><b>Ход на ' +
+              g.roll +
+              ' · ' +
+              (id % 2 ? 'Right now' : 'Usually') +
+              '</b></div>' +
+              cards[id]
+                .map((s, i) =>
+                  btn(
+                    (i ? 'B' : 'A') + '　' + s,
+                    'pickCard(' + i + ')',
+                    'qcard ' + (g.choice === i ? 'selected' : ''),
+                  ),
+                )
+                .join('') +
+              (g.choice < 0
+                ? '<small>Выбери один вопрос ↑</small>'
+                : row(btn('Зачёт ✓', 'judge(true)', 'yes') + btn('Пропуск', 'judge(false)', 'no')) +
+                  detail(
+                    'Проверка для партнёра',
+                    id % 2
+                      ? 'Действие в кадре. Есть ли am / is / are и глагол с -ing? Например, A bear is eating my lunch.'
+                      : 'Привычка или факт. Проверь окончание -s у he / she / it. Например, My robot cleans my room.',
+                  ));
+      return (
+        head(
+          'Race to <em>the studio!</em>',
+          'Два игрока · Верный ответ двигает фишку, ошибка оставляет её на месте. Побеждает первый на клетке 15 или лидер через 5 минут. При равном счёте — ничья.',
+        ) +
+        '<div class="grid"><div><div class="raceTrack">' +
+        track +
+        '</div><div class="row space">' +
+        players
+          .map(
+            (s, i) =>
+              '<span class="pawn p' +
+              i +
+              '">' +
+              (i + 1) +
+              '</span><b>' +
+              s +
+              ' · ' +
+              g.pos[i] +
+              '</b>',
+          )
+          .join('') +
+        '</div></div>' +
+        box(
+          '<div aria-live="polite"><div class="row"><span class="sticker" id="gameTime">' +
+            showTime(g) +
+            '</span><b>' +
+            (g.result ? 'Финиш' : players[t] + ' · твой ход') +
+            '</b></div><div class="space">' +
+            prompt +
+            '</div></div><div class="space muted">' +
+            (g.last || 'Отсчёт начнётся с первого броска.') +
+            '</div><div class="row space">' +
+            (g.until ? btn('Пауза', 'pauseGame()') : '') +
+            btn('Новая игра', 'resetBoard()') +
+            '</div>',
+        ) +
+        '</div>'
+      );
+    }
+
     const article = [
       'It’s Saturday, ten in the morning. Are you still in bed? Are you chatting with friends or getting some new music for your phone? In Exeter, a group of young people are already busy.',
       'They’re in a studio. Some are filming videos, and others are trying out different webcams. They all belong to a club called Tubers UK. Children and teenagers from seven to eighteen meet there once a week to learn how to make their own video blogs.',
@@ -1381,7 +1767,7 @@
     const rule = (s) => '<div class="rule">' + s + '</div>',
       test = (s) => '<div class="test">' + s + '</div>',
       ABC = 'ABCDEF',
-      data = [[], build, forms, pairs, tf, find, []];
+      data = [[], build, forms, pairs, [], tf, find, []];
     let active = -1,
       focusP = -1;
     function answers(p = page) {
@@ -1446,7 +1832,7 @@
       );
     }
     function head(t, s) {
-      return heading('0' + page + ' / 05　·　' + mins[page] + ' мин', t, s);
+      return heading('0' + page + ' / 06　·　' + mins[page] + ' мин', t, s);
     }
     function builder() {
       return (
@@ -1480,7 +1866,7 @@
                     [1, 3, 0, 2],
                     [2, 1, 3, 0],
                     [3, 0, 2, 1],
-                  ][i]
+                  ][i % 5]
                     .map((j) => (a.includes(j) ? '' : btn(w[j], 'addWord(' + i + ',' + j + ')')))
                     .join(''),
                 ) +
@@ -1492,6 +1878,11 @@
                       'Начни с Does, затем назови человека.',
                       'Отрицание входит в форму be.',
                       'Начни с вопросительного слова, затем поставь форму be.',
+                      'После don’t нужен глагол без окончания.',
+                      'Начни с Is.',
+                      'После Who поставь вспомогательный глагол.',
+                      'The twins = they.',
+                      'Поставь never перед основным глаголом.',
                     ][i] +
                     '</div>'
                   : ''),
@@ -1533,11 +1924,11 @@
           '<b>Every week</b> → I play alone. Так бывает регулярно.<br><b>This week</b> → I’m playing in a team. Это временно, даже если в эту секунду я отдыхаю.',
         ) +
         '<div class="grid">' +
-        [0, 4]
+        [0, 5]
           .map((k) =>
             box(
               forms
-                .slice(k, k + 4)
+                .slice(k, k + 5)
                 .map(([q, a, b, c, h], j) =>
                   test(
                     '<p>' +
@@ -1607,7 +1998,7 @@
       );
     }
     function reading() {
-      let f = page === 5;
+      let f = page === 6;
       return (
         head(
           f ? 'Find the <em>evidence</em>' : 'Saturday <em>in the studio</em>',
@@ -1684,15 +2075,17 @@
         ) +
         box(
           names
-            .slice(1, 6)
+            .slice(1, 7)
             .map(
               (n, i) =>
                 '<div class="test">' +
                 btn(n, 'go(' + (i + 1) + ')') +
                 '　' +
-                (state['check' + (i + 1)]
-                  ? score(i + 1) + ' / ' + data[i + 1].length
-                  : 'Без проверки') +
+                (i === 3
+                  ? state.game?.result || 'Устная игра'
+                  : state['check' + (i + 1)]
+                    ? score(i + 1) + ' / ' + data[i + 1].length
+                    : 'Без проверки') +
                 '</div>',
             )
             .join(''),
@@ -1701,31 +2094,40 @@
     }
     function draw() {
       content.innerHTML =
-        [home, builder, formsPage, chat, reading, reading, endPage][page]() +
+        [home, builder, formsPage, chat, boardGame, reading, reading, endPage][page]() +
         (page > 0 && page < 4 ? controls() : '');
       nav
         .querySelectorAll('button')
         .forEach(
           (b, i) =>
             (b.className =
-              i === page ? 'on' : state['check' + i] && score(i) === data[i].length ? 'done' : ''),
+              i === page
+                ? 'on'
+                : (i === 4 ? state.game?.result : state['check' + i] && score(i) === data[i].length)
+                  ? 'done'
+                  : ''),
         );
     }
     function finish() {
-      go(page === 6 ? 0 : page + 1);
+      go(page === 7 ? 0 : page + 1);
     }
     function go(p) {
+      if (page === 4 && p !== 4 && state.game?.until) {
+        syncGame();
+        state.game.until = 0;
+        save();
+      }
       page = p;
       active = focusP = -1;
-      stage.hidden = p !== 0 && p !== 6;
+      stage.hidden = p !== 0 && p !== 7;
       $('board').className = stage.hidden ? '' : 'show';
       $('board').style.setProperty(
         '--bg',
-        ['#d3c6ff', '#c9e8ff', '#ffe2ab', '#ffcee1', '#c4efe5', '#d7ccff', '#ddefa5'][p],
+        ['#d3c6ff', '#c9e8ff', '#ffe2ab', '#ffcee1', '#d4c6ff', '#c4efe5', '#d7ccff', '#ddefa5'][p],
       );
       $('back').disabled = !p;
       $('count').textContent = mins[p] + ' мин · ' + names[p];
-      $('next').textContent = p === 6 ? 'В начало ↺' : 'Дальше →';
+      $('next').textContent = p === 7 ? 'В начало ↺' : 'Дальше →';
       draw();
       run();
       window.scrollTo(0, 0);
