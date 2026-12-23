@@ -7,7 +7,7 @@
     {
       "id": "vlog-studio",
       "type": "embed",
-      "src": "./interactive/vlog-club/index.html",
+      "src": "./interactive/vlog-club/index.html?v=2",
       "title": "Vlog Club · Usually or right now?"
     }
   ]
