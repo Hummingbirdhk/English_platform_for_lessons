@@ -3596,3 +3596,8 @@ select {
   color: #a11c2c;
   width: 100%;
 }
+
+/* Keep both snowball controls free. The coach remains in the space below the lesson. */
+.app-shell:has(iframe[src*='/christmas-mission/']) .mini-tori:has(.mt-launch) {
+  position: absolute;
+}

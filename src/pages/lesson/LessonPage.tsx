@@ -60,6 +60,7 @@ export function LessonPage() {
       'tori-feelings',
       'tori-feelings-2',
       'vlog-club',
+      'christmas-mission',
       'tori-family-cafe',
       'tori-family-market',
       'tori-picnic',
@@ -68,11 +69,23 @@ export function LessonPage() {
     firstSection?.type === 'embed'
   ) {
     return (
-      <main style={{ position: 'relative', maxWidth: 1360, margin: '0 auto' }}>
+      <main
+        style={{
+          position: 'relative',
+          maxWidth: lesson.id === 'christmas-mission' ? '100%' : 1360,
+          margin: '0 auto',
+        }}
+      >
         <iframe
           src={firstSection.src}
           title={firstSection.title}
-          style={{ display: 'block', width: '100%', height: 820, border: 0, scrollMarginTop: 100 }}
+          style={{
+            display: 'block',
+            width: '100%',
+            height: lesson.id === 'christmas-mission' ? 'max(420px, calc(100dvh - 100px))' : 820,
+            border: 0,
+            scrollMarginTop: 100,
+          }}
         />
         <StudentAssignmentBar mode="lesson" itemId={lesson.id} />
       </main>

@@ -1,0 +1,14 @@
+{
+  "id": "christmas-mission",
+  "title": "Christmas Mission · Рождество с Тори",
+  "level": "A2",
+  "topic": "До 45 минут · Украшаем ёлку, читаем детектив, смотрим историю о Санте, выбираем подарки и играем вдвоём в The Christmas Race.",
+  "sections": [
+    {
+      "id": "christmas-adventure",
+      "type": "embed",
+      "src": "./interactive/christmas-mission/index.html",
+      "title": "Christmas Mission · Рождество с Тори"
+    }
+  ]
+}
