@@ -19,3 +19,33 @@ test('Christmas After Dark opens from My lessons with both routes, atlas, Tori a
   await lesson.locator('#roll').click();
   await expect(lesson.locator('.tile .pawn')).toHaveCount(1);
 });
+
+for (const fallback of [false, true]) {
+  test(`Christmas After Dark keeps the current activity when toggling ${fallback ? 'window' : 'fullscreen'} mode`, async ({
+    page,
+  }) => {
+    await page.goto('#/lesson/christmas-after-dark');
+    const frame = page.locator('iframe[src*="christmas-after-dark"]');
+    const lesson = frame.contentFrame();
+    await lesson.locator('#next').click();
+    await lesson.locator('.pin').nth(2).click();
+    if (fallback) {
+      await lesson.locator('html').evaluate((root) => {
+        Object.defineProperty(root, 'requestFullscreen', {
+          value: () => Promise.reject(new Error('Unavailable')),
+        });
+      });
+    }
+    const toggle = lesson.locator('#fullscreen');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await expect
+      .poll(() => frame.evaluate((el) => Math.round(el.getBoundingClientRect().height)))
+      .toBe(page.viewportSize()?.height);
+    if (fallback) await toggle.press('Escape');
+    else await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await expect(lesson.locator('.pin.on')).toHaveText('3');
+    await expect(page.locator('.app-header')).toBeVisible();
+  });
+}

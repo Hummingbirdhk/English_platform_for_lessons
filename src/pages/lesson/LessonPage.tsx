@@ -80,6 +80,7 @@ export function LessonPage() {
       >
         <iframe
           src={firstSection.src}
+          allowFullScreen={lesson.id === 'christmas-after-dark'}
           title={firstSection.title}
           style={{
             display: 'block',

@@ -711,6 +711,9 @@
           ><button onclick="dictionary()">Aa　Словарь</button
           ><button onclick="guide()">Учителю</button
           ><button id="motion" onclick="motion()">❄</button>
+          <button id="fullscreen" class="gold" aria-pressed="false" onclick="toggleFullscreen()">
+            ⛶ На весь экран
+          </button>
         </div>
       </header>
       <nav></nav>
@@ -750,6 +753,37 @@
         130,
         (i) =>
           `<i style="left:${Math.random() * 100}%;width:${2 + (i % 5)}px;aspect-ratio:1;animation-duration:${6 + (i % 15)}s;animation-delay:-${Math.random() * 22}s"></i>`,
+      );
+      const lessonFrame = window.frameElement;
+      const root = document.documentElement;
+      const expanded = () => lessonFrame?.hasAttribute('data-lesson-expanded');
+      function syncFullscreen() {
+        const active = document.fullscreenElement === root || !!expanded();
+        const button = $('#fullscreen');
+        button.setAttribute('aria-pressed', String(active));
+        button.textContent = active ? '⛶ Свернуть' : '⛶ На весь экран';
+        button.title = active ? 'Выйти из полноэкранного режима (Esc)' : 'Показать только урок';
+      }
+      async function toggleFullscreen() {
+        if (expanded()) {
+          lessonFrame.removeAttribute('data-lesson-expanded');
+        } else if (document.fullscreenElement === root) {
+          await document.exitFullscreen();
+        } else {
+          try {
+            await root.requestFullscreen();
+          } catch {
+            lessonFrame?.setAttribute('data-lesson-expanded', '');
+          }
+        }
+        syncFullscreen();
+      }
+      document.addEventListener('fullscreenchange', syncFullscreen);
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && expanded() && !$('dialog').open) toggleFullscreen();
+      });
+      window.addEventListener('pagehide', () =>
+        lessonFrame?.removeAttribute('data-lesson-expanded'),
       );
       function motion() {
         let off = document.body.classList.toggle('still');

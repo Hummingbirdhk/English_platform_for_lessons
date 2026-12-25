@@ -3602,3 +3602,18 @@ select {
 .app-shell:has(iframe[src*='/christmas-mission/']) .mini-tori:has(.mt-launch) {
   position: absolute;
 }
+
+/* Keep the same lesson frame mounted when native fullscreen is unavailable. */
+html:has(iframe[data-lesson-expanded]) {
+  overflow: hidden;
+}
+.app-shell:has(iframe[data-lesson-expanded]) :is(.app-header, .mini-tori) {
+  visibility: hidden;
+}
+iframe[data-lesson-expanded] {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  height: 100dvh !important;
+  width: 100% !important;
+}
