@@ -55,3 +55,34 @@ for (const fallback of [false, true]) {
     await expect(page.locator('.app-header')).toBeVisible();
   });
 }
+
+test('Atlas, film and reading illustrations open as distinct high-resolution images', async ({
+  page,
+}) => {
+  await page.goto('#/lesson/christmas-after-dark');
+  const lesson = page.frameLocator('iframe[src*="christmas-after-dark"]');
+  const sources = new Set<string>();
+  await lesson.locator('nav button').nth(1).click();
+  for (let i = 0; i < 8; i++) {
+    if (i < 6) await lesson.locator('.pin').nth(i).click();
+    else
+      await lesson
+        .locator('nav button')
+        .nth(i - 4)
+        .click();
+    const thumbnail = lesson.locator('section .art.mini');
+    await thumbnail.click();
+    const enlarged = lesson.locator('dialog .art');
+    await expect(enlarged).toHaveCSS('background-size', 'cover');
+    const info = await enlarged.evaluate(async (el) => {
+      const image = new Image();
+      image.src = getComputedStyle(el).backgroundImage.slice(5, -2);
+      await image.decode();
+      return { url: image.src, size: Math.min(image.naturalWidth, image.naturalHeight) };
+    });
+    expect(info.size).toBeGreaterThanOrEqual(1024);
+    sources.add(info.url);
+    await lesson.locator('dialog .close').click();
+  }
+  expect(sources.size).toBe(8);
+});
