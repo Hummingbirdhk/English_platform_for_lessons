@@ -1,0 +1,14 @@
+{
+  "id": "christmas-after-dark",
+  "title": "Christmas After Dark",
+  "level": "B1",
+  "topic": "B1–B2 · 60 или 90 минут · Изучаем рождественские традиции на карте, обсуждаем «Гринча», читаем «Рождественскую песнь» Диккенса и играем вдвоём в The Advent Race.",
+  "sections": [
+    {
+      "id": "christmas-after-dark-adventure",
+      "type": "embed",
+      "src": "./interactive/christmas-after-dark/index.html",
+      "title": "Christmas After Dark"
+    }
+  ]
+}

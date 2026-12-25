@@ -54,6 +54,7 @@ export function LessonPage() {
     );
   }
 
+  const isChristmasLesson = ['christmas-mission', 'christmas-after-dark'].includes(lesson.id);
   const firstSection = lesson.sections[0];
   if (
     [
@@ -61,6 +62,7 @@ export function LessonPage() {
       'tori-feelings-2',
       'vlog-club',
       'christmas-mission',
+      'christmas-after-dark',
       'tori-family-cafe',
       'tori-family-market',
       'tori-picnic',
@@ -72,7 +74,7 @@ export function LessonPage() {
       <main
         style={{
           position: 'relative',
-          maxWidth: lesson.id === 'christmas-mission' ? '100%' : 1360,
+          maxWidth: isChristmasLesson ? '100%' : 1360,
           margin: '0 auto',
         }}
       >
@@ -82,7 +84,7 @@ export function LessonPage() {
           style={{
             display: 'block',
             width: '100%',
-            height: lesson.id === 'christmas-mission' ? 'max(420px, calc(100dvh - 100px))' : 820,
+            height: isChristmasLesson ? 'max(420px, calc(100dvh - 100px))' : 820,
             border: 0,
             scrollMarginTop: 100,
           }}
