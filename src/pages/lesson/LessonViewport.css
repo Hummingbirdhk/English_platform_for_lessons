@@ -1,0 +1,76 @@
+.lesson-viewport-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  position: relative;
+  margin: auto;
+  width: min(1360px, calc(100% - 32px));
+  height: 48px;
+}
+.lesson-viewport-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 15px;
+  background: #e9e9ff;
+  color: #282450;
+  border: 1px solid #c6c5ff;
+  border-radius: 999px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+}
+.lesson-viewport-tools button:hover {
+  background: #dadaff;
+}
+html:has(.lesson-viewport[data-expanded='true']) {
+  overflow: hidden;
+}
+.app-shell:has(.lesson-viewport[data-expanded='true']) :is(.app-header, .mini-tori),
+.lesson-viewport[data-expanded='true'] :is(.student-assignment-bar, .lesson-assignment-shell) {
+  display: none;
+}
+.lesson-viewport[data-expanded='true'] {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: white;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.lesson-viewport[data-expanded='true'] .lesson-viewport-tools {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 44px;
+  width: calc(100% - 20px);
+  pointer-events: none;
+}
+.lesson-viewport[data-expanded='true'] .lesson-viewport-tools button {
+  pointer-events: auto;
+}
+.lesson-viewport[data-expanded='true'] > .page-shell {
+  width: 100%;
+  margin: 0 auto;
+  border: 0;
+  box-shadow: none;
+}
+.lesson-viewport[data-expanded='true'][data-embedded='true']
+  :is(.lesson-hero, .lesson-embed-card__heading) {
+  display: none;
+}
+.lesson-viewport[data-expanded='true'][data-embedded='true']
+  :is(main, .lesson-content, .lesson-embed-card) {
+  max-width: none !important;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  display: block;
+}
+.lesson-viewport[data-expanded='true'][data-embedded='true'] iframe {
+  display: block;
+  height: calc(100dvh - 44px) !important;
+  min-height: 0 !important;
+}

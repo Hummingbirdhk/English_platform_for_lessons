@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { loadAllContent } from '../../content/loadContent';
 import { LessonRenderer } from '../../entities/lesson/LessonRenderer';
 import { StudentAssignmentBar } from '../../features/student-workspace/StudentAssignmentBar';
+import { LessonViewport } from './LessonViewport';
 import { PracticeLesson } from './PracticeLesson';
 import { IrregularVerbsLesson } from './IrregularVerbsLesson';
 import { HotWheelsLesson } from './HotWheelsLesson';
@@ -13,6 +14,28 @@ export function LessonPage() {
   const content = loadAllContent();
   const lesson = content.lessons.find((item) => item.id === lessonId);
 
+  const body = <LessonBody lessonId={lessonId} lesson={lesson} content={content} />;
+  if (!lesson || lesson.id === 'christmas-after-dark') return body;
+  return (
+    <LessonViewport
+      key={lesson.id}
+      embedded={lesson.sections.length === 1 && lesson.sections[0]?.type === 'embed'}
+    >
+      {body}
+    </LessonViewport>
+  );
+}
+
+type Content = ReturnType<typeof loadAllContent>;
+function LessonBody({
+  lessonId,
+  lesson,
+  content,
+}: {
+  lessonId: string | undefined;
+  lesson: Content['lessons'][number] | undefined;
+  content: Content;
+}) {
   if (lessonId?.startsWith('practice-')) return <PracticeLesson />;
   if (lessonId === 'irregular-verbs-mascot-mystery')
     return (
