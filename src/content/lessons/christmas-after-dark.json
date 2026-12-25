@@ -7,7 +7,7 @@
     {
       "id": "christmas-after-dark-adventure",
       "type": "embed",
-      "src": "./interactive/christmas-after-dark/index.html",
+      "src": "./interactive/christmas-after-dark/index.html?v=winter-square",
       "title": "Christmas After Dark"
     }
   ]

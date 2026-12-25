@@ -7,6 +7,12 @@ test('Christmas After Dark opens from My lessons with both routes, atlas, Tori a
   await page.getByRole('link', { name: /Открыть урок.*Christmas After Dark/ }).click();
   const lesson = page.frameLocator('iframe[src*="interactive/christmas-after-dark/"]');
   await expect(lesson.locator('nav button')).toHaveCount(6);
+  await lesson.locator('section .winter-square').click();
+  await expect(lesson.locator('dialog .winter-square')).toHaveCSS(
+    'background-image',
+    /winter-square\.png/,
+  );
+  await lesson.locator('dialog .close').click();
   await lesson.locator('#mode').click();
   await expect(lesson.locator('#mode')).toContainText('60');
   await lesson.locator('#next').click();
