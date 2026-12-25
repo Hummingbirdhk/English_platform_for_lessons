@@ -1,3 +1,4 @@
+import { LessonImageViewer } from './LessonImageViewer';
 import { useEffect, useRef, useState, type PropsWithChildren } from 'react';
 import './LessonViewport.css';
 
@@ -92,6 +93,7 @@ export function LessonViewport({ children, embedded }: PropsWithChildren<{ embed
         </button>
       </div>
       {children}
+      <LessonImageViewer panel={panel} />
     </div>
   );
 }

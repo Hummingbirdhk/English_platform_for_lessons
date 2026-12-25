@@ -16,6 +16,13 @@ export function renderLessonSection(
         <div className="lesson-card__copy">
           <Typography.Title level={3}>{section.title}</Typography.Title>
           <Typography.Paragraph>{section.body}</Typography.Paragraph>
+          {section.illustration && (
+            <img
+              className="lesson-illustration"
+              src={import.meta.env.BASE_URL + section.illustration.src}
+              alt={section.illustration.alt}
+            />
+          )}
         </div>
         <span className="lesson-card__arrow" aria-hidden="true">
           →

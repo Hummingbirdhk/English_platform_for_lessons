@@ -7,6 +7,12 @@ const introSectionSchema = z.object({
   type: z.literal('intro'),
   title: z.string().min(1),
   body: z.string().min(1),
+  illustration: z
+    .object({
+      src: z.string().regex(/^illustrations\/[\w/-]+\.(?:png|webp|jpe?g|avif|svg)$/i),
+      alt: z.string().trim().min(1),
+    })
+    .optional(),
 });
 
 const materialSectionSchema = z.object({
