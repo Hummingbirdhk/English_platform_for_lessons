@@ -1,0 +1,14 @@
+{
+  "id": "tori-christmas-picnic",
+  "title": "Рождество с Тори · Зимний пикник",
+  "level": "A1",
+  "topic": "2 класс · 30 минут. Повторяем рассказ о любимой еде, украшаем ёлку и развозим подарки. Шесть игр с озвучкой и подсказками Тори про am, is, are и a/an.",
+  "sections": [
+    {
+      "id": "winter-picnic",
+      "type": "embed",
+      "src": "./interactive/tori-christmas-picnic/index.html",
+      "title": "Рождество с Тори · Зимний пикник"
+    }
+  ]
+}

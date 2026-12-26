@@ -89,6 +89,7 @@ function LessonBody({
       'tori-family-cafe',
       'tori-family-market',
       'tori-picnic',
+      'tori-christmas-picnic',
       'tori-city-home',
     ].includes(lesson.id) &&
     firstSection?.type === 'embed'

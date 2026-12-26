@@ -3599,6 +3599,7 @@ select {
 
 /* Keep the Christmas lesson controls free. The coach remains in the space below the lesson. */
 .app-shell:has(iframe[src*='/christmas-after-dark/']) .mini-tori:has(.mt-launch),
+.app-shell:has(iframe[src*='/tori-christmas-picnic/']) .mini-tori:has(.mt-launch),
 .app-shell:has(iframe[src*='/christmas-mission/']) .mini-tori:has(.mt-launch) {
   position: absolute;
 }
