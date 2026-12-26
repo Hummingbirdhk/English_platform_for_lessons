@@ -2,7 +2,13 @@ import { TeacherCards } from '../dictionary/CardHomework';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Material, StudentProfile } from '../../content/types';
-import { getStudentSchedule, parseScheduleDateTime } from '../../content/teacher/teacherSchedule';
+import {
+  useCalendar,
+  WeeklyCalendar,
+  moscowTime,
+  labels,
+  type Calendar,
+} from '../../features/calendar';
 import { loadAllContent } from '../../content/loadContent';
 import {
   type LessonHistoryItem,
@@ -12,17 +18,6 @@ import {
 import { useTeacherAuth } from '../../features/teacher-auth/teacherAuthStore';
 import { NextStopHomework } from './NextStopHomework';
 import { StudentHomeworkReview } from './StudentHomeworkReview';
-
-type AttendanceStatus = 'planned' | 'present' | 'moved' | 'cancelled';
-
-const statusOrder: AttendanceStatus[] = ['planned', 'present', 'moved', 'cancelled'];
-
-const statusLabels: Record<AttendanceStatus, string> = {
-  planned: 'Запланировано',
-  present: '✓ Был',
-  moved: '↔ Перенос',
-  cancelled: '× Отмена',
-};
 
 const monthNames = [
   'Январь',
@@ -54,22 +49,15 @@ const monthNamesGenitive = [
   'декабря',
 ];
 
-function getStatus(attendance: string | null): AttendanceStatus {
-  if (attendance === 'Пришел' || attendance === 'Пришла') return 'present';
-  if (attendance === 'Перенос занятия') return 'moved';
-  if (attendance === 'Отмена') return 'cancelled';
-  return 'planned';
-}
-
 function formatLessonDate(date: Date) {
   return `${date.getUTCDate()} ${monthNamesGenitive[date.getUTCMonth()]}`;
 }
 
-function formatLessonTime(date: Date) {
+function formatLessonTime(date: Date, minutes: number) {
   return `${String(date.getUTCHours()).padStart(2, '0')}:${String(date.getUTCMinutes()).padStart(
     2,
     '0',
-  )} · 30 минут`;
+  )} · ${minutes} мин · МСК`;
 }
 
 function formatAttendanceDate(date: Date) {
@@ -81,45 +69,20 @@ function formatHistoryDate(date = new Date()) {
 }
 
 function TeacherStudentDashboard({
+  calendar,
   student,
   materials,
 }: {
   student: StudentProfile;
   materials: Material[];
+  calendar: Calendar;
 }) {
   const { workspace, patch } = useStudentWorkspace(student);
   const activeWorkspace = workspace;
-  const [selectedMonth, setSelectedMonth] = useState({ year: 2026, month: 9 });
-  const [attendanceOverrides, setAttendanceOverrides] = useState<
-    Record<string, Record<string, AttendanceStatus>>
-  >(() => {
-    try {
-      return JSON.parse(localStorage.getItem('teacher-attendance-status') || '{}') as Record<
-        string,
-        Record<string, AttendanceStatus>
-      >;
-    } catch {
-      return {};
-    }
-  });
-  const [addedSessions, setAddedSessions] = useState<
-    Record<string, Array<{ dateTime: string; source?: string }>>
-  >(() => {
-    try {
-      return JSON.parse(localStorage.getItem('teacher-extra-sessions') || '{}') as Record<
-        string,
-        Array<{ dateTime: string; source?: string }>
-      >;
-    } catch {
-      return {};
-    }
-  });
-  const [sessionEditor, setSessionEditor] = useState<{
-    source?: string;
-    date: string;
-    time: string;
-  } | null>(null);
-  const [sessionError, setSessionError] = useState('');
+  const selectedMonth = {
+    year: Number(calendar.day.slice(0, 4)),
+    month: Number(calendar.day.slice(5, 7)) - 1,
+  };
   const [editingProfile, setEditingProfile] = useState(false);
   const [tagsDraft, setTagsDraft] = useState(() => activeWorkspace?.profileTags.join(', ') ?? '');
   const [focusMain, setFocusMain] = useState(() => activeWorkspace?.focus.main ?? '');
@@ -138,41 +101,12 @@ function TeacherStudentDashboard({
   }
 
   const currentWorkspace: StudentWorkspace = activeWorkspace;
-  const schedule = [
-    ...getStudentSchedule(student.id),
-    ...(addedSessions[student.id] ?? []).map((session) => ({
-      dateTime: session.dateTime,
-      attendance: null,
-      reschedule: session.source ? 'Перенесённое занятие' : 'Дополнительное занятие',
-      payment: null,
-    })),
-  ];
-  const now = new Date();
-  const nextLesson = schedule
-    .map((entry) => ({ entry, date: parseScheduleDateTime(entry.dateTime) }))
-    .find(
-      ({ entry, date }) =>
-        date > now && entry.attendance !== 'Отмена' && entry.attendance !== 'Перенос занятия',
-    );
-
-  const monthSchedule = schedule
-    .map((entry) => ({ entry, date: parseScheduleDateTime(entry.dateTime) }))
-    .filter(
-      ({ date }) =>
-        date.getUTCFullYear() === selectedMonth.year && date.getUTCMonth() === selectedMonth.month,
-    );
-
-  const attendance = monthSchedule.map(({ entry, date }) => {
-    const overrideKey = entry.dateTime;
-    return {
-      key: overrideKey,
-      date,
-      status: attendanceOverrides[student.id]?.[overrideKey] ?? getStatus(entry.attendance),
-      note: entry.reschedule,
-      payment: entry.payment,
-    };
-  });
-
+  const schedule = calendar.rows.filter((r) => r.student === student.id);
+  const now = moscowTime();
+  const nextLesson = schedule.find((r) => r.status === 'planned' && r.start >= now);
+  const attendance = schedule
+    .filter((r) => r.start.startsWith(calendar.day.slice(0, 7)))
+    .map((row) => ({ ...row, key: row.id, date: new Date(row.start + 'Z') }));
   const presentCount = attendance.filter((entry) => entry.status === 'present').length;
   const movedCount = attendance.filter((entry) => entry.status === 'moved').length;
   const cancelledCount = attendance.filter((entry) => entry.status === 'cancelled').length;
@@ -254,68 +188,12 @@ function TeacherStudentDashboard({
     showSaved('Итог урока добавлен ✓');
   }
 
-  function cycleAttendance(entryKey: string, currentStatus: AttendanceStatus) {
-    const currentIndex = statusOrder.indexOf(currentStatus);
-    const nextStatus = statusOrder[(currentIndex + 1) % statusOrder.length];
-    setAttendanceOverrides((current) => {
-      const updated = {
-        ...current,
-        [student.id]: { ...(current[student.id] ?? {}), [entryKey]: nextStatus },
-      };
-      localStorage.setItem('teacher-attendance-status', JSON.stringify(updated));
-      return updated;
-    });
-  }
-
-  function saveSession() {
-    if (!sessionEditor) return;
-    setSessionError('');
-    const { source, date, time } = sessionEditor;
-    const parsed = new Date(`${date}T${time}:00`);
-    if (
-      !date ||
-      !time ||
-      Number.isNaN(parsed.getTime()) ||
-      parsed.toISOString().slice(0, 10) !== date
-    ) {
-      setSessionError('Укажи корректную дату и время.');
-      return;
-    }
-    const [year, month, day] = date.split('-');
-    const dateTime = `${day}.${month}.${year} ${time}`;
-    if (schedule.some((entry) => entry.dateTime === dateTime)) {
-      setSessionError('На эту дату и время занятие уже есть.');
-      return;
-    }
-    const updated = {
-      ...addedSessions,
-      [student.id]: [
-        ...(addedSessions[student.id] ?? []),
-        { dateTime, ...(source ? { source } : {}) },
-      ],
-    };
-    setAddedSessions(updated);
-    localStorage.setItem('teacher-extra-sessions', JSON.stringify(updated));
-    if (source) {
-      setAttendanceOverrides((current) => {
-        const next = {
-          ...current,
-          [student.id]: { ...(current[student.id] ?? {}), [source]: 'moved' as AttendanceStatus },
-        };
-        localStorage.setItem('teacher-attendance-status', JSON.stringify(next));
-        return next;
-      });
-    }
-    setSelectedMonth({ year: Number(year), month: Number(month) - 1 });
-    setSessionEditor(null);
-    showSaved(source ? 'Перенос сохранён' : 'Дополнительное занятие добавлено');
-  }
-
   function moveMonth(offset: number) {
-    setSelectedMonth((current) => {
-      const date = new Date(Date.UTC(current.year, current.month + offset, 1));
-      return { year: date.getUTCFullYear(), month: date.getUTCMonth() };
-    });
+    calendar.setDay(
+      new Date(Date.UTC(selectedMonth.year, selectedMonth.month + offset, 1))
+        .toISOString()
+        .slice(0, 10),
+    );
   }
 
   return (
@@ -392,8 +270,14 @@ function TeacherStudentDashboard({
 
         <article className="teacher-next-lesson-card">
           <span className="teacher-card-label">СЛЕДУЮЩЕЕ ЗАНЯТИЕ</span>
-          <strong>{nextLesson ? formatLessonDate(nextLesson.date) : 'Нет занятий'}</strong>
-          <p>{nextLesson ? formatLessonTime(nextLesson.date) : 'Расписание закончилось'}</p>
+          <strong>
+            {nextLesson ? formatLessonDate(new Date(nextLesson.start + 'Z')) : 'Нет занятий'}
+          </strong>
+          <p>
+            {nextLesson
+              ? formatLessonTime(new Date(nextLesson.start + 'Z'), nextLesson.minutes)
+              : 'Впереди нет занятий'}
+          </p>
           <Link to={`/teacher/students/${student.id}/preparation`}>Открыть подготовку →</Link>
         </article>
       </div>
@@ -468,47 +352,15 @@ function TeacherStudentDashboard({
         <div className="teacher-schedule-actions">
           <button
             type="button"
-            onClick={() => {
-              setSessionEditor({ date: '', time: '19:00' });
-              setSessionError('');
-            }}
+            disabled={!calendar.ready}
+            onClick={() => calendar.open({ student: student.id, day: calendar.day })}
           >
             + Добавить занятие
           </button>
-          <small>Изменения расписания пока сохраняются в этом браузере.</small>
+          <small>
+            Время по Москве · {calendar.cloud ? 'Общий календарь' : 'Только в этом браузере'}
+          </small>
         </div>
-        {sessionEditor ? (
-          <div className="teacher-session-editor">
-            <h3>{sessionEditor.source ? 'Перенести занятие' : 'Дополнительное занятие'}</h3>
-            <label>
-              Новая дата
-              <input
-                type="date"
-                value={sessionEditor.date}
-                onChange={(event) =>
-                  setSessionEditor({ ...sessionEditor, date: event.target.value })
-                }
-              />
-            </label>
-            <label>
-              Время
-              <input
-                type="time"
-                value={sessionEditor.time}
-                onChange={(event) =>
-                  setSessionEditor({ ...sessionEditor, time: event.target.value })
-                }
-              />
-            </label>
-            <button type="button" onClick={saveSession}>
-              Сохранить
-            </button>
-            <button type="button" onClick={() => setSessionEditor(null)}>
-              Отмена
-            </button>
-            {sessionError ? <p role="alert">{sessionError}</p> : null}
-          </div>
-        ) : null}
         <div className="teacher-attendance-grid">
           {attendance.map((entry) => (
             <article key={entry.key} className="teacher-attendance-card">
@@ -521,26 +373,18 @@ function TeacherStudentDashboard({
                 {entry.note ? <p>{entry.note}</p> : null}
                 {entry.payment ? <p>{entry.payment}</p> : null}
               </div>
-              {entry.status === 'moved' ? (
-                <button
-                  type="button"
-                  className="teacher-attendance-edit"
-                  onClick={() => {
-                    const originalDate = entry.date.toISOString().slice(0, 10);
-                    const originalTime = entry.key.split(' ')[1] ?? '19:00';
-                    setSessionEditor({ source: entry.key, date: originalDate, time: originalTime });
-                    setSessionError('');
-                  }}
-                >
-                  Изменить дату и время
-                </button>
-              ) : null}
               <button
                 type="button"
                 className={`teacher-attendance-status teacher-attendance-status--${entry.status}`}
-                onClick={() => cycleAttendance(entry.key, entry.status)}
+                onClick={() =>
+                  calendar.open({
+                    student: student.id,
+                    day: entry.start.slice(0, 10),
+                    original: entry,
+                  })
+                }
               >
-                {statusLabels[entry.status]}
+                {labels[entry.status]} · Изменить
               </button>
             </article>
           ))}
@@ -642,6 +486,7 @@ function TeacherStudentDashboard({
 }
 
 export function TeacherDashboardPage() {
+  const calendar = useCalendar();
   const { students, materials } = loadAllContent();
   const auth = useTeacherAuth();
   const order = ['student-zlata', 'student-artem'];
@@ -671,22 +516,15 @@ export function TeacherDashboardPage() {
 
   return (
     <main className="page-shell teacher-dashboard">
-      <section className="teacher-dashboard__hero">
-        <span className="sticker sticker--white">ЛИЧНЫЙ КАБИНЕТ</span>
+      <header className="cal-dashboard-title">
         <h1>Мой рабочий стол</h1>
-        <p>Ученики, заметки, посещения и подготовка к следующему занятию.</p>
-        <div className="teacher-dashboard__summary">
-          <span>{visibleStudents.length} ученика</span>
-          <span>Расписание 2026–2027</span>
-          {auth.configured ? <span>Cloud sync: on</span> : <span>Cloud sync: local</span>}
-          {auth.configured ? (
-            <button type="button" className="teacher-signout-button" onClick={() => auth.signOut()}>
-              Выйти
-            </button>
-          ) : null}
-        </div>
-      </section>
-
+        {auth.configured && (
+          <button type="button" className="teacher-signout-button" onClick={() => auth.signOut()}>
+            Выйти
+          </button>
+        )}
+      </header>
+      <WeeklyCalendar calendar={calendar} students={visibleStudents} />
       <div className="teacher-dashboard__workspace">
         <aside className="teacher-students-panel">
           <div className="teacher-panel__heading">
@@ -729,6 +567,7 @@ export function TeacherDashboardPage() {
             />
           )}
           <TeacherStudentDashboard
+            calendar={calendar}
             key={activeStudent.id}
             student={activeStudent}
             materials={materials}

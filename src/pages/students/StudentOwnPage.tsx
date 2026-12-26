@@ -11,7 +11,7 @@ import {
 } from '../../shared/lib/homeworkSubmissions';
 import { Link, useParams } from 'react-router-dom';
 import { findStudentById, loadAllContent } from '../../content/loadContent';
-import { getStudentSchedule, parseScheduleDateTime } from '../../content/teacher/teacherSchedule';
+import { ownDates, moscowTime } from '../../features/calendar';
 import { cloudClient } from '../../shared/config/cloud';
 import { useTeacherAuth } from '../../features/teacher-auth/teacherAuthStore';
 
@@ -44,9 +44,7 @@ export function StudentOwnPage() {
   const auth = useTeacherAuth();
   const student = studentId ? findStudentById(studentId) : undefined;
   const content = loadAllContent();
-  const scheduledDates = getStudentSchedule(studentId ?? '')
-    .filter((item) => item.attendance !== 'Отмена' && item.attendance !== 'Перенос занятия')
-    .map((item) => parseScheduleDateTime(item.dateTime).toISOString().slice(0, 10));
+  const [scheduledDates, setScheduledDates] = useState<string[]>([]);
   const [focus, setFocus] = useState({ main: '', practice: '', revision: '' });
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState('');
@@ -71,6 +69,7 @@ export function StudentOwnPage() {
     if (!studentId) return;
     let active = true;
     void Promise.all([
+      ownDates(studentId).catch(() => [] as string[]),
       cloudClient.select<ProfileDataRow[]>(
         'student_profile_state',
         `select=focus_main,focus_practice,focus_revision,current_homework&student_id=eq.${encodeURIComponent(studentId)}&limit=1`,
@@ -92,7 +91,7 @@ export function StudentOwnPage() {
         `select=student_id,lesson_date,workbook,textbook,extra_task,updated_at&student_id=eq.${encodeURIComponent(studentId)}&order=lesson_date.desc&limit=20`,
       ),
     ])
-      .then(([rows, materials, lessons, historyRows, homeworkRows]) => {
+      .then(([lessonDates, rows, materials, lessons, historyRows, homeworkRows]) => {
         if (!active) return;
         setFocus({
           main: rows[0]?.focus_main ?? '',
@@ -104,10 +103,10 @@ export function StudentOwnPage() {
         setLessonIds(lessons.map((row) => row.lesson_id));
         setHistory(historyRows);
         setHomeworkEntries(homeworkRows);
-        const today = new Date().toISOString().slice(0, 10);
-        const lessonDates = getStudentSchedule(studentId)
-          .filter((item) => item.attendance !== 'Отмена' && item.attendance !== 'Перенос занятия')
-          .map((item) => parseScheduleDateTime(item.dateTime).toISOString().slice(0, 10));
+        const today = moscowTime().slice(0, 10);
+        setScheduledDates(
+          [...new Set([...lessonDates, ...homeworkRows.map((r) => r.lesson_date)])].sort(),
+        );
         const selectedDate = lessonDates.find((date) => date >= today) ?? lessonDates.at(-1) ?? '';
         const currentEntry = homeworkRows.find((item) => item.lesson_date === selectedDate);
         setHomeworkDate(selectedDate);

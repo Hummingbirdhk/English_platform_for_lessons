@@ -1,0 +1,30 @@
+import { test, expect } from '@playwright/test';
+
+test('Teacher can add, move across weeks, cancel and restore a lesson', async ({ page }) => {
+  await page.goto('#/teacher');
+  const cal = page.locator('.cal');
+  await cal.getByLabel('Перейти к дате').fill('2027-01-03');
+  await cal.getByRole('button', { name: 'Добавить занятие 2027-01-03' }).click();
+  const dialog = cal.getByRole('dialog');
+  await dialog.locator('select').selectOption('student-varya');
+  await dialog.getByLabel('Начало').fill('15:00');
+  await dialog.getByRole('button', { name: '90 мин' }).click();
+  await dialog.getByRole('button', { name: 'Добавить занятие' }).click();
+  const card = cal.locator('.cal-event').filter({ hasText: 'Варя' });
+  await expect(card).toContainText('15:00 – 16:30');
+  await card.click();
+  await dialog.getByLabel('Дата').fill('2027-01-05');
+  await dialog.getByRole('button', { name: 'Перенести занятие' }).click();
+  await expect(card).toContainText('С 03.01.2027');
+  await card.click();
+  await dialog.getByRole('button', { name: 'Отменить занятие' }).click();
+  await dialog.getByRole('button', { name: 'Да, отменить' }).click();
+  await expect(card).toContainText('Отмена');
+  await page.reload();
+  await cal.getByLabel('Перейти к дате').fill('2027-01-05');
+  await card.click();
+  await dialog.getByRole('button', { name: 'Восстановить занятие' }).click();
+  await expect(card).toContainText('90 мин');
+  await cal.getByRole('button', { name: 'Предыдущая неделя' }).click();
+  await expect(card).toContainText('Перенос');
+});

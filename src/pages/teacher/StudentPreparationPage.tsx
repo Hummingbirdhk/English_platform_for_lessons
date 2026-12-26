@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Result } from 'antd';
 import { findStudentById, loadAllContent } from '../../content/loadContent';
-import { getStudentSchedule, parseScheduleDateTime } from '../../content/teacher/teacherSchedule';
+import { useCalendar, moscowTime } from '../../features/calendar';
 import {
   type StudentWorkspace,
   useStudentWorkspace,
@@ -23,10 +23,10 @@ const monthNamesGenitive = [
   'декабря',
 ];
 
-function formatLesson(date: Date) {
+function formatLesson(date: Date, minutes: number) {
   return `${date.getUTCDate()} ${monthNamesGenitive[date.getUTCMonth()]} · ${String(
     date.getUTCHours(),
-  ).padStart(2, '0')}:${String(date.getUTCMinutes()).padStart(2, '0')} · 30 минут`;
+  ).padStart(2, '0')}:${String(date.getUTCMinutes()).padStart(2, '0')} · ${minutes} мин · МСК`;
 }
 
 export function StudentPreparationPage() {
@@ -39,16 +39,11 @@ export function StudentPreparationPage() {
   const [lessonId, setLessonId] = useState('');
   const [saved, setSaved] = useState(false);
 
-  const nextLesson = useMemo(() => {
-    if (!student) return undefined;
-    const now = new Date();
-    return getStudentSchedule(student.id)
-      .map((entry) => ({ entry, date: parseScheduleDateTime(entry.dateTime) }))
-      .find(
-        ({ entry, date }) =>
-          date > now && entry.attendance !== 'Отмена' && entry.attendance !== 'Перенос занятия',
-      );
-  }, [student]);
+  const calendar = useCalendar();
+  const now = moscowTime();
+  const nextLesson = calendar.rows.find(
+    (r) => r.student === studentId && r.status === 'planned' && r.start >= now,
+  );
 
   if (!student || !activeWorkspace) {
     return (
@@ -105,7 +100,11 @@ export function StudentPreparationPage() {
         <div>
           <span className="sticker sticker--white">ПОДГОТОВКА К УРОКУ</span>
           <h1>{student.displayName}</h1>
-          <p>{nextLesson ? formatLesson(nextLesson.date) : 'Следующее занятие пока не найдено'}</p>
+          <p>
+            {nextLesson
+              ? formatLesson(new Date(nextLesson.start + 'Z'), nextLesson.minutes)
+              : 'Следующее занятие пока не найдено'}
+          </p>
         </div>
         <Link to="/teacher" className="preparation-back-link">
           ← В личный кабинет
