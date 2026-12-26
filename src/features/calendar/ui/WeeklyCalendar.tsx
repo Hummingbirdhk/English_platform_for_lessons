@@ -7,11 +7,11 @@ import {
   moscowTime,
   endTime,
   labels,
-  conflicts,
-  makeChanges,
+  dateLabel,
   stamp,
   type Session,
 } from '../lib/calendar';
+import { useSeries } from '../controller/useSeries';
 import './calendar.css';
 
 type Props = { calendar: Calendar; students: StudentProfile[] };
@@ -31,6 +31,7 @@ function EditorDialog({ calendar: c, students, editor }: Props & { editor: Edito
   const [batch] = useState(c.pending);
   const name = (id: string) => students.find((s) => s.id === id)?.displayName ?? id;
   const target: Session = {
+    series: old?.series,
     id: old?.id ?? '',
     student,
     start: date + 'T' + time,
@@ -47,12 +48,50 @@ function EditorDialog({ calendar: c, students, editor }: Props & { editor: Edito
     +duration > 0 &&
     +duration <= 1440 &&
     Number.isInteger(+duration);
-  const overlap = valid ? conflicts(c.rows, target) : [];
+  const locked = old && (old.status === 'cancelled' || old.status === 'moved');
+  const series = useSeries(
+    c.rows,
+    old,
+    { ...target, status: locked ? 'planned' : target.status },
+    valid,
+    editor.day,
+  );
+  const { repeat, whole, planned, changes, overlap, group, reason } = series;
+  const cancelRows = whole ? group : old ? [old] : [];
+  const scope = old?.series && (series.canChoose || whole) && (
+    <div className="cal-scope">
+      <div className="cal-actions">
+        <button
+          type="button"
+          disabled={c.saving}
+          aria-pressed={!whole}
+          onClick={() => series.setWhole(false)}
+        >
+          Только это занятие
+        </button>
+        <button
+          type="button"
+          disabled={c.saving}
+          aria-pressed={whole}
+          onClick={() => series.setWhole(true)}
+        >
+          Вся серия · {group.length}
+        </button>
+      </div>
+      {whole && (
+        <small>
+          Только предстоящие занятия. Прошедшие, проведённые и отменённые останутся без изменений.
+        </small>
+      )}
+    </div>
+  );
   const duplicate = overlap.some((r) => r.student === student);
-  const key = target.start + duration + student + overlap.map((r) => r.id + r.revision).join();
+  const key =
+    JSON.stringify(planned.map((r) => [r.start, r.minutes])) +
+    student +
+    overlap.map((r) => r.id + r.revision).join();
   const needsApproval = overlap.length > 0 && approved !== key;
   const moved = old && old.start !== target.start;
-  const locked = old && (old.status === 'cancelled' || old.status === 'moved');
   useEffect(() => {
     const el = dialog.current;
     el?.showModal();
@@ -73,7 +112,9 @@ function EditorDialog({ calendar: c, students, editor }: Props & { editor: Edito
           {editor.importing
             ? 'Перенести в облако'
             : cancel
-              ? 'Отменить занятие?'
+              ? whole
+                ? 'Отменить серию?'
+                : 'Отменить занятие?'
               : old
                 ? name(old.student)
                 : 'Новое занятие'}
@@ -114,31 +155,48 @@ function EditorDialog({ calendar: c, students, editor }: Props & { editor: Edito
           </button>
         </>
       ) : cancel && old ? (
-        <div className="cal-actions">
-          <button disabled={c.saving} onClick={() => setCancel(false)}>
-            Назад
-          </button>
-          <button
-            disabled={c.saving}
-            className="cal-danger"
-            onClick={() => void c.save([{ ...old, status: 'cancelled' }])}
-          >
-            Да, отменить
-          </button>
-        </div>
+        <>
+          {scope}
+          {whole && (
+            <p>
+              К отмене · {group.length} занятий{' '}
+              {group.length > 0 &&
+                ' · ' +
+                  dateLabel(group[0].start) +
+                  ' — ' +
+                  dateLabel(group[group.length - 1].start)}
+            </p>
+          )}
+          <div className="cal-actions">
+            <button disabled={c.saving} onClick={() => setCancel(false)}>
+              Назад
+            </button>
+            <button
+              disabled={c.saving || (whole && !series.canChoose)}
+              className="cal-danger"
+              onClick={() => void c.save(cancelRows.map((r) => ({ ...r, status: 'cancelled' })))}
+            >
+              {whole ? 'Да, отменить серию' : 'Да, отменить'}
+            </button>
+          </div>
+        </>
       ) : (
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            if (!valid || duplicate || needsApproval) return;
-            void c.save(
-              makeChanges({ ...target, status: locked ? 'planned' : target.status }, old),
-              date,
-            );
+            if (!valid || duplicate || needsApproval || reason || !planned.length) return;
+            void c.save(changes, repeat ? planned[0].start.slice(0, 10) : date);
           }}
         >
           <fieldset disabled={c.saving}>
-            {old && !locked && <p>Чтобы перенести занятие, выбери новую дату или время.</p>}
+            {scope}
+            {old && !locked && (
+              <p>
+                {whole
+                  ? 'Смена даты сдвинет все занятия на столько же дней. Новое время начала применится ко всей серии.'
+                  : 'Чтобы перенести занятие, выбери новую дату или время.'}
+              </p>
+            )}
             {!old && (
               <label>
                 Ученик
@@ -151,9 +209,19 @@ function EditorDialog({ calendar: c, students, editor }: Props & { editor: Edito
                 </select>
               </label>
             )}
+            {!old && (
+              <label className="cal-repeat">
+                <input
+                  type="checkbox"
+                  checked={repeat}
+                  onChange={(e) => series.toggleRepeat(e.target.checked)}
+                />
+                Повторять каждую неделю
+              </label>
+            )}
             <div className="cal-fields">
               <label>
-                Дата
+                {repeat ? 'Начало периода' : 'Дата'}
                 <input
                   type="date"
                   required
@@ -173,6 +241,33 @@ function EditorDialog({ calendar: c, students, editor }: Props & { editor: Edito
                 />
               </label>
             </div>
+            {repeat && (
+              <div className="cal-scope">
+                <div className="cal-weekdays">
+                  {weekdays.map((d, i) => (
+                    <button
+                      type="button"
+                      key={d}
+                      aria-pressed={series.days.includes(i)}
+                      onClick={() => series.toggleDay(i)}
+                    >
+                      {d}
+                    </button>
+                  ))}
+                </div>
+                <label>
+                  Повторять до (включительно)
+                  <input
+                    type="date"
+                    required
+                    min={date}
+                    max="2099-12-31"
+                    value={series.until}
+                    onChange={(e) => series.setUntil(e.target.value)}
+                  />
+                </label>
+              </div>
+            )}
             <label>
               Длительность, мин
               <input
@@ -202,12 +297,32 @@ function EditorDialog({ calendar: c, students, editor }: Props & { editor: Edito
                 {endTime(target).slice(0, 10) !== date ? 'на следующий день' : ''}
               </p>
             )}
-            {overlap.length > 0 && (
+            {reason ? (
+              <p role="alert">{reason}</p>
+            ) : (
+              (repeat || whole) &&
+              planned.length > 0 && (
+                <details className="cal-preview">
+                  <summary>
+                    Занятий · {planned.length} · {dateLabel(planned[0].start)} —{' '}
+                    {dateLabel(planned[planned.length - 1].start)}
+                  </summary>
+                  <ul>
+                    {planned.map((r, i) => (
+                      <li key={i}>
+                        {stamp(r.start)} · {r.minutes} мин
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )
+            )}
+            {!reason && overlap.length > 0 && (
               <div className="cal-warning">
                 В это время уже есть занятие
-                {overlap.map((r) => (
-                  <div key={r.id}>
-                    {name(r.student)} · {range(r)}
+                {overlap.map((r, i) => (
+                  <div key={i}>
+                    {dateLabel(r.start)} · {name(r.student)} · {range(r)}
                   </div>
                 ))}
                 {duplicate ? (
@@ -229,33 +344,43 @@ function EditorDialog({ calendar: c, students, editor }: Props & { editor: Edito
               className="cal-primary"
               disabled={
                 !valid ||
+                !!reason ||
+                !planned.length ||
                 needsApproval ||
                 duplicate ||
                 !!(old && !locked && !moved && target.minutes === old.minutes)
               }
             >
-              {!old
-                ? 'Добавить занятие'
-                : moved
-                  ? 'Перенести занятие'
-                  : locked
-                    ? 'Восстановить занятие'
-                    : 'Сохранить изменения'}
+              {repeat
+                ? 'Добавить серию'
+                : whole
+                  ? moved
+                    ? 'Перенести серию'
+                    : 'Сохранить серию'
+                  : !old
+                    ? 'Добавить занятие'
+                    : moved
+                      ? 'Перенести занятие'
+                      : locked
+                        ? 'Восстановить занятие'
+                        : 'Сохранить изменения'}
             </button>
             {old && !locked && (
               <div className="cal-actions">
-                <button
-                  type="button"
-                  onClick={() =>
-                    void c.save([
-                      { ...old, status: old.status === 'planned' ? 'present' : 'planned' },
-                    ])
-                  }
-                >
-                  {old.status === 'planned' ? 'Проведено' : 'Вернуть в план'}
-                </button>
+                {!whole && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void c.save([
+                        { ...old, status: old.status === 'planned' ? 'present' : 'planned' },
+                      ])
+                    }
+                  >
+                    {old.status === 'planned' ? 'Проведено' : 'Вернуть в план'}
+                  </button>
+                )}
                 <button type="button" className="cal-danger" onClick={() => setCancel(true)}>
-                  Отменить занятие
+                  {whole ? 'Отменить серию' : 'Отменить занятие'}
                 </button>
               </div>
             )}
@@ -379,7 +504,10 @@ export function WeeklyCalendar({ calendar: c, students }: Props) {
                     <strong>
                       {students.find((s) => s.id === r.student)?.displayName ?? r.student}
                     </strong>
-                    <small>{r.status === 'planned' ? r.minutes + ' мин' : labels[r.status]}</small>
+                    <small>
+                      {r.series && <span title="Серия занятий">↻ </span>}
+                      {r.status === 'planned' ? r.minutes + ' мин' : labels[r.status]}
+                    </small>
                     {r.note && <small>{r.note}</small>}
                   </button>
                 ))}

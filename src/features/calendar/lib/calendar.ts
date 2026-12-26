@@ -17,6 +17,7 @@ export type Session = {
   minutes: number;
   status: Status;
   revision: number;
+  series?: string;
   note?: string | null;
   payment?: string | null;
 };

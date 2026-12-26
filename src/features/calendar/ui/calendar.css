@@ -353,3 +353,48 @@
     grid-template-columns: 84px minmax(0, 1fr);
   }
 }
+.cal-dialog .cal-repeat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cal-dialog .cal-repeat input {
+  width: 18px;
+  height: 18px;
+  accent-color: #5347bc;
+}
+.cal-scope,
+.cal-preview {
+  background: #f5f4ff;
+  border-radius: 16px;
+  padding: 12px;
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+}
+.cal-preview {
+  display: block;
+}
+.cal-preview summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.cal-preview ul,
+.cal-warning {
+  max-height: 160px;
+  overflow: auto;
+}
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.cal-dialog .cal-weekdays button {
+  padding: 9px 0;
+  min-width: 0;
+  font-size: 14px;
+}
+.cal-scope small {
+  font-size: 13px;
+  line-height: 1.45;
+}

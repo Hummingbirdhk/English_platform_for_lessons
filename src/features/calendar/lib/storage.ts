@@ -16,6 +16,7 @@ type RecordRow = {
   duration_minutes: number;
   status: Session['status'];
   revision: number;
+  series_id: string | null;
   reschedule_note: string | null;
 };
 const localKey = 'teacher-calendar-v1';
@@ -40,7 +41,7 @@ export async function readCalendar(ids: string[], personal = false) {
   for (let offset = 0; ; offset += pageSize) {
     const rows = await cloudClient.select<RecordRow[]>(
       'attendance',
-      'select=id,student_id,lesson_at,duration_minutes,status,revision,reschedule_note&order=lesson_at.asc,id.asc&limit=' +
+      'select=id,student_id,lesson_at,duration_minutes,status,revision,reschedule_note,series_id&order=lesson_at.asc,id.asc&limit=' +
         pageSize +
         '&offset=' +
         offset +
@@ -56,6 +57,7 @@ export async function readCalendar(ids: string[], personal = false) {
         minutes: r.duration_minutes,
         status: r.status,
         revision: r.revision,
+        series: r.series_id ?? undefined,
         note: r.reschedule_note ?? old?.note,
         payment: old?.payment,
       });
@@ -82,6 +84,7 @@ export async function writeCalendar(rows: Session[], changes: Session[]) {
       minutes: r.minutes,
       status: r.status,
       revision: r.revision,
+      series: r.series,
       note: r.note ?? null,
     })),
   });
