@@ -72,3 +72,44 @@ test('Weekly series supports single and group edits across weeks', async ({ page
   await jump.fill('2090-01-10');
   await expect(cal.locator('.cal-cancelled')).toHaveCount(2);
 });
+
+test('Following edits start at the original session and leave earlier lessons unchanged', async ({
+  page,
+}) => {
+  await page.goto('#/teacher');
+  const cal = page.locator('.cal');
+  const jump = cal.getByLabel('Перейти к дате');
+  await jump.fill('2090-01-03');
+  await cal.getByRole('button', { name: 'Добавить занятие 2090-01-03' }).click();
+  const d = cal.getByRole('dialog');
+  const button = (name: string) => d.getByRole('button', { name, exact: true });
+  await d.locator('select').selectOption('student-varya');
+  await d.getByLabel('Повторять каждую неделю').check();
+  await button('Чт').click();
+  await d.getByLabel('Повторять до').fill('2090-01-12');
+  await button('Добавить серию').click();
+  const cards = cal.locator('.cal-planned');
+  await expect(cards).toHaveCount(2);
+  await cards.last().click();
+  await d.getByLabel('Дата').fill('2090-01-12');
+  await button('Это и все последующие занятия · 3').click();
+  await d.getByLabel('Начало').fill('16:00');
+  await button('90 мин').click();
+  await expect(d.locator('summary')).toContainText('Занятий · 3');
+  await button('Перенести выбранные').click();
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText('16:00 – 17:30');
+  await jump.fill('2090-01-17');
+  await expect(cards).toHaveCount(2);
+  await cards.first().click();
+  await button('Отменить занятие').click();
+  await button('Это и все последующие занятия · 2').click();
+  await button('Да, отменить выбранные').click();
+  await expect(cal.locator('.cal-cancelled')).toHaveCount(2);
+  await page.reload();
+  await jump.fill('2090-01-03');
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText('19:00 – 20:00');
+  await jump.fill('2090-01-12');
+  await expect(cards).toContainText('16:00 – 17:30');
+});

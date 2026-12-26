@@ -398,3 +398,14 @@
   font-size: 13px;
   line-height: 1.45;
 }
+.cal-selection {
+  display: grid;
+  gap: 6px;
+}
+.cal-dialog .cal-selection button {
+  text-align: left;
+  white-space: normal;
+  font-size: 14px;
+  line-height: 1.35;
+  padding: 9px 12px;
+}

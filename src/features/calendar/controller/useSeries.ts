@@ -10,12 +10,16 @@ export function useSeries(
   initialDay: string,
 ) {
   const [repeat, setRepeat] = useState(false);
-  const [whole, setWhole] = useState(false);
+  const [scope, setScope] = useState<'single' | 'following' | 'all'>('single');
+  const batchEdit = scope !== 'single';
   const [days, setDays] = useState<number[]>([]);
   const [until, setUntil] = useState('');
   const [id] = useState(() => crypto.randomUUID());
   const now = moscowTime();
-  const group = old ? upcoming(rows, old, now) : [];
+  const all = old ? upcoming(rows, old, now) : [];
+  // Keep the cutoff anchored to the original slot, even while the teacher edits the date.
+  const following = old ? all.filter((r) => r.start >= old.start) : [];
+  const group = scope === 'following' ? following : all;
   const canChoose =
     !!old?.series && group.some((r) => r.id === old.id && r.revision === old.revision);
 
@@ -34,12 +38,12 @@ export function useSeries(
     ? []
     : repeat
       ? repeatWeekly(target, days, until, id)
-      : whole && old
+      : batchEdit && old
         ? moveSeries(group, old, target)
         : makeChanges(target, old);
   const { planned, overlap } = checkBatch(rows, changes);
   const reason =
-    whole && !canChoose
+    batchEdit && !canChoose
       ? 'Расписание изменилось. Открой занятие заново.'
       : repeat && !days.length
         ? 'Выбери дни недели.'
@@ -47,17 +51,20 @@ export function useSeries(
           ? 'В этом интервале нет выбранных дней.'
           : repeat && planned.length > 500
             ? 'Сократи период до 500 занятий.'
-            : whole && planned.some((r) => r.start < now)
+            : batchEdit && planned.some((r) => r.start < now)
               ? 'Часть занятий попадёт в прошлое. Выбери более позднюю дату.'
-              : whole &&
+              : batchEdit &&
                   planned.some((r) => r.start.slice(0, 4) > '2099' || r.start.slice(0, 4) < '2000')
                 ? 'Проверь даты серии.'
                 : '';
   return {
     repeat,
     toggleRepeat,
-    whole,
-    setWhole,
+    batchEdit,
+    scope,
+    setScope,
+    allCount: all.length,
+    followingCount: following.length,
     days,
     toggleDay,
     until,

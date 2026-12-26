@@ -56,32 +56,40 @@ function EditorDialog({ calendar: c, students, editor }: Props & { editor: Edito
     valid,
     editor.day,
   );
-  const { repeat, whole, planned, changes, overlap, group, reason } = series;
-  const cancelRows = whole ? group : old ? [old] : [];
-  const scope = old?.series && (series.canChoose || whole) && (
+  const { repeat, batchEdit, planned, changes, overlap, group, reason } = series;
+  const cancelRows = batchEdit ? group : old ? [old] : [];
+  const following = series.scope === 'following';
+  const scope = old?.series && (series.canChoose || batchEdit) && (
     <div className="cal-scope">
-      <div className="cal-actions">
-        <button
-          type="button"
-          disabled={c.saving}
-          aria-pressed={!whole}
-          onClick={() => series.setWhole(false)}
-        >
-          Только это занятие
-        </button>
-        <button
-          type="button"
-          disabled={c.saving}
-          aria-pressed={whole}
-          onClick={() => series.setWhole(true)}
-        >
-          Вся серия · {group.length}
-        </button>
+      <div className="cal-selection" role="group" aria-label="Какие занятия изменить">
+        {(
+          [
+            ['single', 'Только это занятие'],
+            ['following', 'Это и все последующие занятия · ' + series.followingCount],
+            ['all', 'Вся серия · ' + series.allCount],
+          ] as const
+        ).map(([key, title]) => (
+          <button
+            type="button"
+            key={key}
+            disabled={c.saving}
+            aria-pressed={series.scope === key}
+            onClick={() => series.setScope(key)}
+          >
+            {title}
+          </button>
+        ))}
       </div>
-      {whole && (
+      {following ? (
         <small>
-          Только предстоящие занятия. Прошедшие, проведённые и отменённые останутся без изменений.
+          С {stamp(old.start)} МСК включительно. Более ранние занятия останутся без изменений.
         </small>
+      ) : (
+        batchEdit && (
+          <small>
+            Только предстоящие занятия. Прошедшие, проведённые и отменённые останутся без изменений.
+          </small>
+        )
       )}
     </div>
   );
@@ -112,8 +120,10 @@ function EditorDialog({ calendar: c, students, editor }: Props & { editor: Edito
           {editor.importing
             ? 'Перенести в облако'
             : cancel
-              ? whole
-                ? 'Отменить серию?'
+              ? batchEdit
+                ? following
+                  ? 'Отменить выбранные занятия?'
+                  : 'Отменить серию?'
                 : 'Отменить занятие?'
               : old
                 ? name(old.student)
@@ -157,9 +167,9 @@ function EditorDialog({ calendar: c, students, editor }: Props & { editor: Edito
       ) : cancel && old ? (
         <>
           {scope}
-          {whole && (
+          {batchEdit && (
             <p>
-              К отмене · {group.length} занятий{' '}
+              К отмене · {group.length}{' '}
               {group.length > 0 &&
                 ' · ' +
                   dateLabel(group[0].start) +
@@ -172,11 +182,15 @@ function EditorDialog({ calendar: c, students, editor }: Props & { editor: Edito
               Назад
             </button>
             <button
-              disabled={c.saving || (whole && !series.canChoose)}
+              disabled={c.saving || (batchEdit && !series.canChoose)}
               className="cal-danger"
               onClick={() => void c.save(cancelRows.map((r) => ({ ...r, status: 'cancelled' })))}
             >
-              {whole ? 'Да, отменить серию' : 'Да, отменить'}
+              {batchEdit
+                ? following
+                  ? 'Да, отменить выбранные'
+                  : 'Да, отменить серию'
+                : 'Да, отменить'}
             </button>
           </div>
         </>
@@ -192,8 +206,8 @@ function EditorDialog({ calendar: c, students, editor }: Props & { editor: Edito
             {scope}
             {old && !locked && (
               <p>
-                {whole
-                  ? 'Смена даты сдвинет все занятия на столько же дней. Новое время начала применится ко всей серии.'
+                {batchEdit
+                  ? 'Смена даты сдвинет выбранные занятия на столько же дней. Новое время и длительность применятся к выбранным занятиям.'
                   : 'Чтобы перенести занятие, выбери новую дату или время.'}
               </p>
             )}
@@ -300,7 +314,7 @@ function EditorDialog({ calendar: c, students, editor }: Props & { editor: Edito
             {reason ? (
               <p role="alert">{reason}</p>
             ) : (
-              (repeat || whole) &&
+              (repeat || batchEdit) &&
               planned.length > 0 && (
                 <details className="cal-preview">
                   <summary>
@@ -353,10 +367,14 @@ function EditorDialog({ calendar: c, students, editor }: Props & { editor: Edito
             >
               {repeat
                 ? 'Добавить серию'
-                : whole
+                : batchEdit
                   ? moved
-                    ? 'Перенести серию'
-                    : 'Сохранить серию'
+                    ? following
+                      ? 'Перенести выбранные'
+                      : 'Перенести серию'
+                    : following
+                      ? 'Сохранить выбранные'
+                      : 'Сохранить серию'
                   : !old
                     ? 'Добавить занятие'
                     : moved
@@ -367,7 +385,7 @@ function EditorDialog({ calendar: c, students, editor }: Props & { editor: Edito
             </button>
             {old && !locked && (
               <div className="cal-actions">
-                {!whole && (
+                {!batchEdit && (
                   <button
                     type="button"
                     onClick={() =>
@@ -380,7 +398,11 @@ function EditorDialog({ calendar: c, students, editor }: Props & { editor: Edito
                   </button>
                 )}
                 <button type="button" className="cal-danger" onClick={() => setCancel(true)}>
-                  {whole ? 'Отменить серию' : 'Отменить занятие'}
+                  {batchEdit
+                    ? following
+                      ? 'Отменить выбранные'
+                      : 'Отменить серию'
+                    : 'Отменить занятие'}
                 </button>
               </div>
             )}
