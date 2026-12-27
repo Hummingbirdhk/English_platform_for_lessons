@@ -16,6 +16,15 @@ import './calendar.css';
 
 type Props = { calendar: Calendar; students: StudentProfile[] };
 const weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+const weekdayNames = [
+  'понедельникам',
+  'вторникам',
+  'средам',
+  'четвергам',
+  'пятницам',
+  'субботам',
+  'воскресеньям',
+];
 const fmt = (date: string) =>
   new Date(date).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 const range = (r: Session) => r.start.slice(11) + ' – ' + endTime(r).slice(11);
@@ -58,13 +67,20 @@ function EditorDialog({ calendar: c, students, editor }: Props & { editor: Edito
   );
   const { repeat, batchEdit, planned, changes, overlap, group, reason } = series;
   const cancelRows = batchEdit ? group : old ? [old] : [];
-  const following = series.scope === 'following';
+  const subset = series.scope === 'following' || series.scope === 'weekday';
   const scope = old?.series && (series.canChoose || batchEdit) && (
     <div className="cal-scope">
       <div className="cal-selection" role="group" aria-label="Какие занятия изменить">
         {(
           [
             ['single', 'Только это занятие'],
+            [
+              'weekday',
+              'Только по ' +
+                weekdayNames[series.originalWeekday ?? 0] +
+                ' с этой даты · ' +
+                series.weekdayCount,
+            ],
             ['following', 'Это и все последующие занятия · ' + series.followingCount],
             ['all', 'Вся серия · ' + series.allCount],
           ] as const
@@ -80,9 +96,12 @@ function EditorDialog({ calendar: c, students, editor }: Props & { editor: Edito
           </button>
         ))}
       </div>
-      {following ? (
+      {subset ? (
         <small>
-          С {stamp(old.start)} МСК включительно. Более ранние занятия останутся без изменений.
+          С {stamp(old.start)} МСК включительно.{' '}
+          {series.scope === 'weekday'
+            ? 'Другие дни недели и более ранние занятия останутся без изменений.'
+            : 'Более ранние занятия останутся без изменений.'}
         </small>
       ) : (
         batchEdit && (
@@ -121,7 +140,7 @@ function EditorDialog({ calendar: c, students, editor }: Props & { editor: Edito
             ? 'Перенести в облако'
             : cancel
               ? batchEdit
-                ? following
+                ? subset
                   ? 'Отменить выбранные занятия?'
                   : 'Отменить серию?'
                 : 'Отменить занятие?'
@@ -187,7 +206,7 @@ function EditorDialog({ calendar: c, students, editor }: Props & { editor: Edito
               onClick={() => void c.save(cancelRows.map((r) => ({ ...r, status: 'cancelled' })))}
             >
               {batchEdit
-                ? following
+                ? subset
                   ? 'Да, отменить выбранные'
                   : 'Да, отменить серию'
                 : 'Да, отменить'}
@@ -369,10 +388,10 @@ function EditorDialog({ calendar: c, students, editor }: Props & { editor: Edito
                 ? 'Добавить серию'
                 : batchEdit
                   ? moved
-                    ? following
+                    ? subset
                       ? 'Перенести выбранные'
                       : 'Перенести серию'
-                    : following
+                    : subset
                       ? 'Сохранить выбранные'
                       : 'Сохранить серию'
                   : !old
@@ -399,7 +418,7 @@ function EditorDialog({ calendar: c, students, editor }: Props & { editor: Edito
                 )}
                 <button type="button" className="cal-danger" onClick={() => setCancel(true)}>
                   {batchEdit
-                    ? following
+                    ? subset
                       ? 'Отменить выбранные'
                       : 'Отменить серию'
                     : 'Отменить занятие'}

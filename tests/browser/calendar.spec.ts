@@ -113,3 +113,50 @@ test('Following edits start at the original session and leave earlier lessons un
   await jump.fill('2090-01-12');
   await expect(cards).toContainText('16:00 – 17:30');
 });
+
+test('Weekday edits keep earlier Wednesdays and all Thursdays intact', async ({ page }) => {
+  await page.goto('#/teacher');
+  const cal = page.locator('.cal');
+  const jump = cal.getByLabel('Перейти к дате');
+  await jump.fill('2090-01-04');
+  await cal.getByRole('button', { name: 'Добавить занятие 2090-01-04' }).click();
+  const d = cal.getByRole('dialog');
+  const button = (name: string) => d.getByRole('button', { name, exact: true });
+  await d.locator('select').selectOption('student-artem');
+  await d.getByLabel('Повторять каждую неделю').check();
+  await button('Чт').click();
+  await d.getByLabel('Повторять до').fill('2090-01-26');
+  await button('Добавить серию').click();
+  const cards = cal.locator('.cal-planned');
+  await expect(cards).toHaveCount(2);
+  await jump.fill('2090-01-11');
+  await cards.first().click();
+  await button('Только по средам с этой даты · 3').click();
+  await d.getByLabel('Дата').fill('2090-01-12');
+  await expect(d.getByRole('button', { name: 'Перенести выбранные' })).toBeDisabled();
+  await d.getByLabel('Дата').fill('2090-01-11');
+  await d.getByLabel('Начало').fill('16:00');
+  await button('90 мин').click();
+  await expect(d.locator('summary')).toContainText('Занятий · 3');
+  await button('Перенести выбранные').click();
+  await expect(cards.first()).toContainText('16:00 – 17:30');
+  await jump.fill('2090-01-18');
+  await expect(cards.first()).toContainText('16:00 – 17:30');
+  await cards.first().click();
+  await button('Отменить занятие').click();
+  await button('Только по средам с этой даты · 2').click();
+  await button('Да, отменить выбранные').click();
+  await expect(cards).toHaveCount(1);
+  await page.reload();
+  for (const date of ['04', '11', '18', '25']) {
+    await jump.fill('2090-01-' + date);
+    await expect(cards.last()).toContainText('19:00 – 20:00');
+    if (date === '04' || date === '11') {
+      await expect(cards).toHaveCount(2);
+      await expect(cards.first()).toContainText(date === '04' ? '19:00 – 20:00' : '16:00 – 17:30');
+    } else {
+      await expect(cards).toHaveCount(1);
+      await expect(cal.locator('.cal-cancelled')).toContainText('16:00 – 17:30');
+    }
+  }
+});

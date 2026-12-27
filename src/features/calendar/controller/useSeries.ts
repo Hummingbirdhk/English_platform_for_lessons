@@ -10,7 +10,7 @@ export function useSeries(
   initialDay: string,
 ) {
   const [repeat, setRepeat] = useState(false);
-  const [scope, setScope] = useState<'single' | 'following' | 'all'>('single');
+  const [scope, setScope] = useState<'single' | 'weekday' | 'following' | 'all'>('single');
   const batchEdit = scope !== 'single';
   const [days, setDays] = useState<number[]>([]);
   const [until, setUntil] = useState('');
@@ -19,7 +19,9 @@ export function useSeries(
   const all = old ? upcoming(rows, old, now) : [];
   // Keep the cutoff anchored to the original slot, even while the teacher edits the date.
   const following = old ? all.filter((r) => r.start >= old.start) : [];
-  const group = scope === 'following' ? following : all;
+  const originalWeekday = old ? weekday(old.start.slice(0, 10)) : null;
+  const sameDay = following.filter((r) => weekday(r.start.slice(0, 10)) === originalWeekday);
+  const group = scope === 'weekday' ? sameDay : scope === 'following' ? following : all;
   const canChoose =
     !!old?.series && group.some((r) => r.id === old.id && r.revision === old.revision);
 
@@ -64,6 +66,8 @@ export function useSeries(
     scope,
     setScope,
     allCount: all.length,
+    originalWeekday,
+    weekdayCount: sameDay.length,
     followingCount: following.length,
     days,
     toggleDay,
