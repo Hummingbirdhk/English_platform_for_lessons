@@ -160,3 +160,47 @@ test('Weekday edits keep earlier Wednesdays and all Thursdays intact', async ({ 
     }
   }
 });
+
+test('Create one series with separate Wednesday and Thursday times', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('#/teacher');
+  const cal = page.locator('.cal');
+  const jump = cal.getByLabel('Перейти к дате');
+  await jump.fill('2090-01-04');
+  await cal.getByRole('button', { name: 'Добавить занятие 2090-01-04' }).click();
+  const d = cal.getByRole('dialog');
+  const button = (name: string) => d.getByRole('button', { name, exact: true });
+  await d.locator('select').selectOption('student-artem');
+  await d.getByLabel('Повторять каждую неделю').check();
+  await button('Чт').click();
+  await d.getByLabel('Повторять до').fill('2090-01-12');
+  await button('30 мин').click();
+  const split = d.getByLabel('Разное время по дням');
+  await split.check();
+  const wed = d.getByLabel('Среда · МСК');
+  await wed.fill('');
+  await expect(button('Добавить серию')).toBeDisabled();
+  await wed.fill('18:30');
+  await expect(d.getByLabel('Четверг · МСК')).toHaveValue('19:00');
+  await split.uncheck();
+  await expect(d.getByLabel('Начало · МСК')).toHaveValue('19:00');
+  await split.check();
+  await expect(wed).toHaveValue('18:30');
+  expect(await d.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await d.locator('summary').click();
+  await expect(d.locator('.cal-preview li')).toHaveText([
+    '04.01.2090 18:30 · 30 мин',
+    '05.01.2090 19:00 · 30 мин',
+    '11.01.2090 18:30 · 30 мин',
+    '12.01.2090 19:00 · 30 мин',
+  ]);
+  await button('Добавить серию').click();
+  const cards = cal.locator('.cal-planned');
+  await expect(cards).toHaveCount(2);
+  await page.reload();
+  await jump.fill('2090-01-11');
+  await expect(cards.first()).toContainText('18:30 – 19:00');
+  await expect(cards.last()).toContainText('19:00 – 19:30');
+  await cards.last().click();
+  await expect(button('Вся серия · 4')).toBeVisible();
+});

@@ -4,13 +4,24 @@ export function weekday(day: string) {
   return (new Date(day).getUTCDay() + 6) % 7;
 }
 
-export function repeatWeekly(target: Session, days: number[], until: string, series: string) {
+export function repeatWeekly(
+  target: Session,
+  days: number[],
+  until: string,
+  series: string,
+  times: Partial<Record<number, string>> = {},
+) {
   const start = target.start.slice(0, 10);
   const sessions: Session[] = [];
   if (!days.length || !until || until < start) return sessions;
   for (let day = start; day <= until && sessions.length <= 500; day = shiftDay(day, 1)) {
-    if (days.includes(weekday(day)))
-      sessions.push({ ...target, series, start: day + target.start.slice(10) });
+    const index = weekday(day);
+    if (days.includes(index))
+      sessions.push({
+        ...target,
+        series,
+        start: day + 'T' + (times[index] ?? target.start.slice(11)),
+      });
   }
   return sessions;
 }

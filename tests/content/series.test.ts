@@ -17,6 +17,20 @@ describe('weekly series', () => {
   };
   const dates = repeatWeekly(target, [1, 3], '2027-01-07', 'series');
   const rows = applyChanges([], dates);
+  it('uses weekday times across a year boundary and detects overnight collisions', () => {
+    const mixed = repeatWeekly(target, [2, 3], '2027-01-07', 'mixed', { 2: '18:30', 3: '19:00' });
+    expect(mixed.map((r) => r.start)).toEqual([
+      '2026-12-30T18:30',
+      '2026-12-31T19:00',
+      '2027-01-06T18:30',
+      '2027-01-07T19:00',
+    ]);
+    expect(mixed.every((r) => r.series === 'mixed')).toBe(true);
+    const late = repeatWeekly(target, [2, 3], '2026-12-31', 'late', { 2: '23:45', 3: '00:15' });
+    expect(checkBatch([], late).overlap).toEqual([late[1]]);
+    const busy = { ...target, id: 'busy', start: '2027-01-07T19:30' };
+    expect(checkBatch([busy], mixed).overlap).toEqual([busy]);
+  });
   it('selects only Tuesdays and Thursdays including the final day', () => {
     expect(dates.map((r) => r.start)).toEqual([
       '2026-12-29T15:00',

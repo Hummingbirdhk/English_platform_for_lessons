@@ -16,6 +16,15 @@ import './calendar.css';
 
 type Props = { calendar: Calendar; students: StudentProfile[] };
 const weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+const dayTitles = [
+  'Понедельник',
+  'Вторник',
+  'Среда',
+  'Четверг',
+  'Пятница',
+  'Суббота',
+  'Воскресенье',
+];
 const weekdayNames = [
   'понедельникам',
   'вторникам',
@@ -252,7 +261,7 @@ function EditorDialog({ calendar: c, students, editor }: Props & { editor: Edito
                 Повторять каждую неделю
               </label>
             )}
-            <div className="cal-fields">
+            <div className={series.separate ? 'cal-period' : 'cal-fields'}>
               <label>
                 {repeat ? 'Начало периода' : 'Дата'}
                 <input
@@ -264,15 +273,17 @@ function EditorDialog({ calendar: c, students, editor }: Props & { editor: Edito
                   onChange={(e) => setDate(e.target.value)}
                 />
               </label>
-              <label>
-                Начало · МСК
-                <input
-                  type="time"
-                  required
-                  value={time}
-                  onChange={(e) => setTime(e.target.value)}
-                />
-              </label>
+              {!series.separate && (
+                <label>
+                  Начало · МСК
+                  <input
+                    type="time"
+                    required
+                    value={time}
+                    onChange={(e) => setTime(e.target.value)}
+                  />
+                </label>
+              )}
             </div>
             {repeat && (
               <div className="cal-scope">
@@ -288,6 +299,46 @@ function EditorDialog({ calendar: c, students, editor }: Props & { editor: Edito
                     </button>
                   ))}
                 </div>
+                <label className="cal-repeat">
+                  <input
+                    type="checkbox"
+                    checked={series.separate}
+                    onChange={(e) => {
+                      if (!time) setTime('19:00');
+                      series.setSplit(e.target.checked);
+                    }}
+                  />
+                  Разное время по дням
+                </label>
+                {series.separate && (
+                  <div className="cal-day-times">
+                    {dayTitles.map((day, i) => {
+                      if (!series.days.includes(i)) return null;
+                      const start = series.times[i] ?? time;
+                      const end =
+                        valid && start ? endTime({ ...target, start: date + 'T' + start }) : '';
+                      return (
+                        <div key={day}>
+                          <label>
+                            {day} · МСК
+                            <input
+                              type="time"
+                              required
+                              value={start}
+                              onChange={(e) => series.setDayTime(i, e.target.value)}
+                            />
+                          </label>
+                          {end && (
+                            <small>
+                              До {end.slice(11)}
+                              {end.slice(0, 10) !== date ? ' (+1 день)' : ''}
+                            </small>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
                 <label>
                   Повторять до (включительно)
                   <input
@@ -324,7 +375,7 @@ function EditorDialog({ calendar: c, students, editor }: Props & { editor: Edito
                 </button>
               ))}
             </div>
-            {valid && (
+            {valid && !series.separate && (
               <p className="cal-finish">
                 Окончание · {endTime(target).slice(11)}{' '}
                 {endTime(target).slice(0, 10) !== date ? 'на следующий день' : ''}

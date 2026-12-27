@@ -13,6 +13,13 @@ export function useSeries(
   const [scope, setScope] = useState<'single' | 'weekday' | 'following' | 'all'>('single');
   const batchEdit = scope !== 'single';
   const [days, setDays] = useState<number[]>([]);
+  const [split, setSplit] = useState(false);
+  const [times, setTimes] = useState<Partial<Record<number, string>>>({});
+  const separate = repeat && split;
+  function setDayTime(index: number, time: string) {
+    setTimes((prev) => ({ ...prev, [index]: time }));
+  }
+  const incomplete = separate && days.some((day) => times[day] === '');
   const [until, setUntil] = useState('');
   const [id] = useState(() => crypto.randomUUID());
   const now = moscowTime();
@@ -36,16 +43,18 @@ export function useSeries(
   function toggleDay(day: number) {
     setDays(days.includes(day) ? days.filter((d) => d !== day) : [...days, day]);
   }
-  const changes = !valid
-    ? []
-    : repeat
-      ? repeatWeekly(target, days, until, id)
-      : batchEdit && old
-        ? moveSeries(group, old, target)
-        : makeChanges(target, old);
+  const changes =
+    !valid || incomplete
+      ? []
+      : repeat
+        ? repeatWeekly(target, days, until, id, separate ? times : undefined)
+        : batchEdit && old
+          ? moveSeries(group, old, target)
+          : makeChanges(target, old);
   const { planned, overlap } = checkBatch(rows, changes);
-  const reason =
-    batchEdit && !canChoose
+  const reason = incomplete
+    ? 'Укажи время для каждого выбранного дня.'
+    : batchEdit && !canChoose
       ? 'Расписание изменилось. Открой занятие заново.'
       : repeat && !days.length
         ? 'Выбери дни недели.'
@@ -62,6 +71,10 @@ export function useSeries(
   return {
     repeat,
     toggleRepeat,
+    separate,
+    setSplit,
+    times,
+    setDayTime,
     batchEdit,
     scope,
     setScope,

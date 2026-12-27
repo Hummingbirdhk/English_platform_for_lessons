@@ -409,3 +409,13 @@
   line-height: 1.35;
   padding: 9px 12px;
 }
+.cal-day-times {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+}
+.cal-day-times small {
+  display: block;
+  margin-top: 4px;
+  color: #5d5a74;
+}
