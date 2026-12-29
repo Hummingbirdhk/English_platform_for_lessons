@@ -1,0 +1,1304 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Tori’s Cozy Day · English with Victoria</title
+  ><style>
+    @font-face {
+      font-family: N;
+      src: url(regular.ttf);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #253457;
+      font:
+        18px N,
+        Arial,
+        sans-serif;
+      background: #e8efff;
+      min-height: 100svh;
+    }
+    button,
+    textarea,
+    select {
+      font: inherit;
+      color: inherit;
+    }
+    button {
+      border: none;
+      background: white;
+      border-radius: 20px;
+      padding: 11px 20px;
+      cursor: pointer;
+      box-shadow: 0 4px #cbd6ef;
+      transition: transform 0.16s;
+      touch-action: manipulation;
+    }
+    button:hover:enabled {
+      transform: translateY(-3px);
+    }
+    button:active:enabled {
+      transform: translateY(2px);
+    }
+    button:focus-visible {
+      outline: 4px solid #ee8b31;
+    }
+    button:disabled {
+      cursor: default;
+    }
+    header,
+    footer,
+    .row,
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    header,
+    footer {
+      justify-content: space-between;
+      margin: 0 auto;
+      width: min(94%, 1120px);
+      padding: 18px 0;
+    }
+    header b {
+      font-size: 21px;
+      letter-spacing: -0.7px;
+    }
+    b i {
+      color: #5355cc;
+      font-style: normal;
+    }
+    nav {
+      gap: 9px;
+    }
+    nav button {
+      padding: 0;
+      width: 39px;
+      height: 39px;
+      border-radius: 50%;
+      font-size: 17px;
+    }
+    nav .done {
+      background: #ffdf80;
+    }
+    nav .on,
+    .primary {
+      background: #5254c7;
+      color: white;
+      box-shadow: 0 5px #363992;
+    }
+    .primary {
+      padding: 13px 30px;
+      font-size: 21px;
+    }
+    .plain {
+      background: transparent;
+      box-shadow: none;
+      padding: 9px;
+      color: #495c83;
+      font-size: 16px;
+    }
+    main {
+      width: min(94%, 1120px);
+      margin: auto;
+      text-align: center;
+      border-radius: 38px;
+      position: relative;
+      background: linear-gradient(#fffefa, #fff9ec);
+      border: 5px solid white;
+      box-shadow: 0 9px 0 #d9e3fa;
+      overflow: hidden;
+      min-height: clamp(490px, 73svh, 770px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 25px 14px;
+      gap: 14px;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(34px, 4vw, 55px);
+      letter-spacing: -1.6px;
+      line-height: 1.13;
+    }
+    p {
+      font-size: clamp(18px, 2vw, 24px);
+    }
+    .tag {
+      font-size: 15px;
+      letter-spacing: 1.8px;
+      color: #6358bf;
+      text-transform: uppercase;
+    }
+    .tori {
+      background: url(ui/tori.png) no-repeat var(--x) 0;
+      background-size: 400% auto;
+      width: var(--w);
+      height: calc(var(--w) * 0.84);
+      mix-blend-mode: darken;
+      flex: none;
+    }
+    @font-face {
+      font-family: Picnic;
+      src: url(title.ttf) format('truetype');
+      font-weight: 700;
+      font-display: swap;
+    }
+    body {
+      background: linear-gradient(#e7efff, #f4f3ff);
+    }
+    header,
+    footer {
+      padding: 14px 0;
+    }
+    header button,
+    footer button {
+      font-size: 16px;
+      padding: 9px 14px;
+    }
+    main {
+      min-height: min(76svh, 790px);
+      gap: 13px;
+    }
+    h1 {
+      font:
+        700 clamp(36px, 4vw, 55px)/1.13 Picnic,
+        N;
+    }
+    em {
+      color: #5854c7;
+      font-style: normal;
+    }
+    .tori {
+      clip-path: inset(0 23% 0 23%);
+      animation: bob 2.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes bob {
+      50% {
+        translate: 0 -5px;
+        rotate: 2deg;
+      }
+    }
+    .land {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(#a7d7fd, #ffe4cf 76%);
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .land svg {
+      position: absolute;
+      width: 100%;
+      height: 75%;
+      bottom: 0;
+      left: 0;
+    }
+    .snow {
+      position: absolute;
+      inset: -100px 0 0;
+      background:
+        radial-gradient(circle, #fff 2px, transparent 3px) 0 0/71px 89px,
+        radial-gradient(circle, #fffd 3px, transparent 4px) 26px 35px/127px 137px;
+      animation: snow 7s linear infinite;
+    }
+    @keyframes snow {
+      to {
+        translate: 0 89px;
+      }
+    }
+    .hero {
+      position: relative;
+      width: min(94%, 660px);
+      background: #fffaf0f5;
+      padding: 28px 14px 32px;
+      border: 5px solid white;
+      border-radius: 48px;
+      box-shadow: 0 10px #6576ae26;
+      margin-bottom: 115px;
+    }
+    .hero h1 {
+      font-size: clamp(54px, 7vw, 87px);
+      margin: 10px auto;
+    }
+    .hero p {
+      margin: 10px auto 20px;
+    }
+    .hero button {
+      font-size: 25px;
+      padding: 12px 50px;
+    }
+    .hero .tori {
+      position: absolute;
+      right: -21%;
+      bottom: -117px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+      width: min(100%, 760px);
+    }
+    .card {
+      padding: 7px 4px;
+      font-size: 23px;
+      border: 2px solid #e6ecfa;
+    }
+    .pic {
+      display: block;
+      width: min(100%, 126px);
+      aspect-ratio: 1;
+      margin: auto;
+      background: url(ui/menu.webp) 0 0/300% 300%;
+      border-radius: 16px;
+    }
+    small {
+      display: block;
+      color: #58678a;
+      font-size: 16px;
+    }
+    .yes,
+    .done {
+      background: #bff3dd !important;
+      color: #215e54;
+      box-shadow: 0 4px #7fccb3;
+    }
+    .no {
+      background: #ffd1cb;
+      animation: shake 0.3s;
+    }
+    @keyframes shake {
+      33% {
+        translate: -6px;
+      }
+      66% {
+        translate: 6px;
+      }
+    }
+    .deck {
+      grid-template-columns: repeat(5, 1fr);
+      width: min(100%, 840px);
+    }
+    .flip,
+    .flip:enabled:hover,
+    .flip:enabled:active {
+      position: relative;
+      aspect-ratio: 1;
+      padding: 0;
+      transform: none;
+      transition: none;
+      background: transparent;
+      box-shadow: none;
+      perspective: 850px;
+      touch-action: manipulation;
+    }
+    .flip > span {
+      display: block;
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      transition: transform 0.39s cubic-bezier(0.33, 0.04, 0.17, 1);
+      pointer-events: none;
+    }
+    .flip.up > span {
+      transform: rotateY(180deg);
+    }
+    .flip .side {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 17px;
+      border: 4px solid white;
+      background: #9994ed;
+      color: white;
+      box-shadow: 0 4px #cbd6ef;
+      font-size: 39px;
+      transform: translateZ(1px);
+      overflow: hidden;
+    }
+    .flip .front {
+      transform: rotateY(180deg) translateZ(1px);
+      background: white;
+      color: #253457;
+      font-size: clamp(13px, 2vw, 24px);
+    }
+    .flip b {
+      position: absolute;
+      left: 9%;
+      top: 4%;
+      font-size: 15px;
+    }
+    .flip .pic {
+      width: 100%;
+      max-width: none;
+    }
+    .pair .front {
+      border-color: #6fd4ae;
+      box-shadow: 0 4px #83d6b7;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .flip > span {
+        transition: none;
+      }
+    }
+
+    .line {
+      font-size: clamp(25px, 3vw, 40px);
+      padding: 16px;
+      background: white;
+      border-radius: 22px;
+    }
+    .hint {
+      background: #ececff;
+      padding: 12px 20px;
+      border-radius: 18px;
+      line-height: 1.55;
+    }
+    .gold {
+      background: #ffdf80;
+      box-shadow: 0 4px #efb64d;
+    }
+    .face {
+      font: 44px sans-serif;
+      display: block;
+      margin-bottom: 8px;
+    }
+    .opts button {
+      font-size: 24px;
+      min-width: 80px;
+    }
+    .coach {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 74px;
+    }
+    .coach .tori {
+      margin: 0 -18px;
+    }
+    .coach span {
+      background: #e8efff;
+      border-radius: 20px 20px 20px 4px;
+      padding: 12px 16px;
+      max-width: 380px;
+    }
+    .hill {
+      position: relative;
+      width: 100%;
+      height: clamp(270px, 40vh, 405px);
+      overflow: hidden;
+      border-radius: 25px;
+    }
+    .drift {
+      position: absolute;
+      width: 25%;
+      left: 42%;
+      bottom: 24%;
+      height: 19%;
+      border-radius: 60% 60% 36% 36%;
+      background: linear-gradient(white 65%, #def5ff);
+      box-shadow:
+        0 10px #98cdeb,
+        0 16px #689fc96b;
+      font-size: 33px;
+      padding: 0;
+      color: #494bb3;
+    }
+    button.drift + button.drift {
+      left: 72%;
+    }
+    .start {
+      left: 5%;
+      bottom: 9%;
+    }
+    #jump {
+      position: absolute;
+      left: 17.5%;
+      bottom: 27%;
+      translate: -50% 0;
+      pointer-events: none;
+    }
+    .dots {
+      letter-spacing: 7px;
+      color: #6862cf;
+    }
+    .kitchen {
+      width: min(100%, 630px);
+      border-radius: 20px;
+      cursor: zoom-in;
+      display: block;
+    }
+    dialog {
+      border: none;
+      padding: 0;
+      border-radius: 18px;
+      max-width: 96vw;
+    }
+    dialog img {
+      max-width: 95vw;
+      max-height: 90vh;
+      display: block;
+      cursor: zoom-out;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: 55% 1fr;
+      gap: 20px;
+      align-items: center;
+      width: 96%;
+    }
+    .split section {
+      display: grid;
+      gap: 14px;
+    }
+    .story {
+      background: #fff;
+      border-radius: 22px;
+      text-align: left;
+      padding: 22px;
+      font-size: clamp(21px, 2.2vw, 30px);
+      line-height: 1.6;
+    }
+    .story span {
+      display: block;
+      cursor: pointer;
+    }
+    .story span:hover {
+      color: #5355cc;
+    }
+    .row {
+      max-width: 100%;
+    }
+    .rule {
+      width: 17%;
+      padding: 10px 3px;
+      font-size: 24px;
+    }
+    .rule svg {
+      width: 100%;
+    }
+    .gold,
+    .primary {
+      white-space: nowrap;
+    }
+    button:disabled {
+      opacity: 0.68;
+    }
+    .flip:disabled {
+      opacity: 1;
+    }
+    .chant {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      text-align: left;
+      width: min(100%, 730px);
+      font-size: clamp(19px, 2.6vw, 32px);
+    }
+    .chant .pic {
+      max-width: 80px;
+      margin: 0;
+      flex: none;
+    }
+    .chant:hover,
+    .lit {
+      background: #fff0be;
+    }
+    .brand {
+      cursor: pointer;
+    }
+    @media (max-width: 965px) {
+      nav {
+        order: 3;
+        width: 100%;
+      }
+      header {
+        gap: 9px;
+      }
+      .hero .tori {
+        right: -10%;
+      }
+      .split {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+      .kitchen {
+        max-width: 480px;
+      }
+      .split section {
+        width: 100%;
+      }
+    }
+    @media (max-width: 650px) {
+      header b {
+        font-size: 16px;
+      }
+      nav {
+        gap: 4px;
+      }
+      nav button {
+        width: 8vw;
+        height: 8vw;
+        font-size: 14px;
+      }
+      .hero .tori {
+        right: -15%;
+      }
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      .deck {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .card {
+        font-size: 19px;
+      }
+      .pic {
+        max-width: 88px;
+      }
+      button,
+      .opts button,
+      footer button {
+        padding: 9px 10px;
+        font-size: 17px;
+      }
+      .row,
+      footer {
+        gap: 9px;
+      }
+      .rule {
+        width: 29%;
+        font-size: 18px;
+      }
+      main {
+        padding: 18px 8px;
+        min-height: 70svh;
+      }
+      .face {
+        font-size: 31px;
+      }
+      .opts button {
+        min-width: 55px;
+      }
+      .line {
+        padding: 10px;
+      }
+      .chant .pic {
+        max-width: 54px;
+      }
+      .hint {
+        font-size: 16px;
+      }
+      .hero {
+        padding: 18px 4px;
+      }
+      .hero h1 {
+        font-size: 49px;
+      }
+      .hero p {
+        font-size: 16px;
+      }
+      footer {
+        justify-content: center;
+      }
+    }
+    button.drift:first-of-type {
+      left: 42%;
+    }
+    .tori {
+      mix-blend-mode: normal;
+    }
+  </style>
+  <header>
+    <b class="brand"><span class="spark">✦</span> English <i>with Victoria</i></b>
+    <nav></nav>
+    <button onclick="full()">⛶ Экран</button>
+  </header>
+  <main></main>
+  <footer></footer>
+  <audio src="soft.mp3"></audio>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      main = $('main');
+    const colors = {
+      red: '#f45557',
+      blue: '#4484ed',
+      green: '#56bc70',
+      yellow: '#ffda37',
+      pink: '#ff94ce',
+    };
+    function art(w, c = '#fff') {
+      let eyes =
+        '<g fill="#382f47" stroke="none"><ellipse cx="46" cy="68" rx="4" ry="6"/><ellipse cx="84" cy="68" rx="4" ry="6"/><ellipse fill="#ff9383" cx="33" cy="78" rx="8" ry="4"/><ellipse fill="#ff9383" cx="97" cy="78" rx="8" ry="4"/></g><path fill="none" d="M60 79q5 7 10 0"/>';
+      let shapes = {
+        cat:
+          '<path fill="#ffb951" d="M17 60L19 17Q21 9 48 32Q65 27 82 32Q110 9 112 18L113 59Q135 112 65 112T17 60Z"/><path fill="#ff8871" stroke="none" d="M26 46L27 25L42 37M88 37L104 25L105 46"/><path d="M53 33l3 10m9-12v15m12-13l-3 10M23 76L7 72m17 12L9 88m98-12l16-4m-17 12l15 4"/>' +
+          eyes,
+        dog:
+          '<path fill="#fff1cd" d="M20 69Q16 20 65 20T110 69Q120 112 65 112T20 69"/><path fill="#ba774e" d="M44 24Q22 12 9 51T31 70ZM86 24Q108 12 121 51T99 70Z"/><ellipse fill="#df9c62" stroke="none" cx="84" cy="63" rx="16" ry="20"/>' +
+          eyes +
+          '<path fill="#372e40" d="M59 76h12q-6 10-12 0"/>',
+        egg:
+          '<path fill="#fff9e8" d="M24 79C24 51 46 12 65 12S106 51 106 79C106 130 24 130 24 79Z"/>' +
+          eyes,
+        tree:
+          '<path fill="#d59764" d="M54 72l-5 44h32l-5-44"/><path fill="#85d47a" d="M34 40C35 2 96 2 96 40C133 48 116 102 83 92Q65 103 47 92C14 102-3 48 34 40Z"/>' +
+          eyes,
+        bed: '<path fill="#b47249" d="M12 32h12v46h81V57h12v53h-12V96H24v14H12Z"/><rect x="24" y="52" width="36" height="19" rx="9" fill="white"/><path fill="#a099ef" d="M24 68h24q2-18 17-18h31q9 0 9 14v16H24Z"/><path d="M48 68v12M61 52v26"/>',
+        horse:
+          '<path fill="#84513e" d="M77 21Q118 15 111 59L119 83L86 78Z"/><path fill="#d99054" d="M34 46L28 14Q42 11 53 29L75 28Q83 12 97 13L92 48L103 85Q104 117 63 117T23 85Z"/><path fill="#633e36" d="M41 39Q63 7 97 30Q87 44 61 48l7-12Z"/>' +
+          eyes +
+          '<ellipse cx="64" cy="94" rx="39" ry="23" fill="#ffdaad"/><path d="M45 89v4m37-4v4M59 101q5 5 10 0"/>',
+        flag:
+          '<path d="M27 18v97" stroke-width="7"/><path fill="' +
+          c +
+          '" d="M28 25C55 5 74 47 111 21V80C74 106 55 64 28 84Z"/><circle cx="27" cy="16" r="7" fill="#ffd65c"/>',
+        star:
+          '<path fill="' +
+          c +
+          '" d="M65 7L83 43L123 49L94 78L101 118L65 99L29 118L36 78L7 49L47 43Z"/><path d="M49 61v5M81 61v5M58 76Q65 84 72 76" fill="none"/>',
+        balloon:
+          '<path fill="none" d="M64 89q14 10 0 18t2 16"/><path fill="' +
+          c +
+          '" d="M65 89C15 80 18 10 65 10S115 80 65 89L73 97H57Z"/><path d="M42 43q2-11 11-15" stroke="#fff" stroke-width="7" opacity=".8"/>',
+      };
+      return (
+        '<svg viewBox="0 0 130 130" aria-hidden="true"><g stroke="#40344a" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.6">' +
+        shapes[w] +
+        '</g></svg>'
+      );
+    }
+    const tori = (n, w) =>
+      '<div class="tori" style="--x:' + (n * 100) / 3 + '%;--w:' + w + '"></div>';
+    const names = [
+        'How are you?',
+        'Tori’s menu',
+        'Find the pairs',
+        'Am, is or are?',
+        'Snow jump',
+        'Where is it?',
+        'Look and find',
+        'Build a sentence',
+        'The missing cookie',
+        'Say it fast!',
+      ],
+      minutes = [2, 3, 5, 3, 3, 3, 3, 3, 3, 2],
+      food = ['soup', 'pasta', 'sandwich', 'egg', 'cookie', 'pancake', 'apple', 'orange'],
+      ru = ['суп', 'паста', 'сэндвич', 'яйцо', 'печенье', 'блинчик', 'яблоко', 'апельсин'],
+      moods = ['happy', 'sleepy', 'okay', 'hungry', 'sad', 'good'],
+      prep = ['in', 'on', 'under', 'next to', 'between'],
+      tr = ['в', 'на', 'под', 'рядом с', 'между'],
+      be = [
+        ['I _ hungry.', 'am'],
+        ['The soup _ hot.', 'is'],
+        ['The pancakes _ warm.', 'are'],
+        ['You _ my friend.', 'are'],
+        ['The pasta _ yummy!', 'is'],
+      ],
+      jumps = [2, 3, 6, 5, 7],
+      order = [2, 0, 4, 1, 3],
+      obj = ['a cat', 'a bowl of soup', 'a dog', 'a ball', 'an apple'],
+      place = ['the box', 'the table', 'the table', 'the fridge', 'the cups'],
+      ask = ['cat', 'soup', 'dog', 'ball', 'apple'],
+      story = [
+        'It is cold outside.',
+        'Tori is hungry.',
+        'There is a cookie on a plate.',
+        'Oh no! Where is the cookie?',
+        'There are two ears under the table.',
+        'It’s Max, the dog!',
+        'The cookie is on his nose!',
+      ],
+      quiz = [
+        ['It is hot outside.', 0],
+        ['Tori is hungry.', 1],
+        ['The cookie is on a plate at first.', 1],
+        ['Max is a cat.', 0],
+        ['The cookie is on Max’s nose at the end.', 1],
+      ],
+      chants = [
+        'Six silly snakes sip soup.',
+        'Penny puts pasta on pink plates.',
+        'Can a clever cat cook cookies?',
+      ],
+      audio = $('audio');
+    let soundOn = true;
+    const paper = new Audio('paper.mp3');
+    paper.volume = 0.21;
+    let g = -1,
+      r = 0,
+      ok = false,
+      busy = false,
+      seen = new Set(),
+      done = new Set(),
+      cards = [],
+      opened = [],
+      pairs = 0,
+      bits = [],
+      timer,
+      token = 0;
+    const btn = (a, b, c = '') =>
+        '<button class="' + c + '" onclick="' + b + '">' + a + '</button>',
+      row = (a, c = '') => '<div class="row ' + c + '">' + a + '</div>',
+      pic = (i) =>
+        '<i class="pic" style="background-position:' +
+        (i % 3) * 50 +
+        '% ' +
+        Math.floor(i / 3) * 50 +
+        '%"></i>',
+      mix = (a) => a.slice().sort(() => Math.random() - 0.5),
+      line = (s) => '<div class="line">' + s + '</div>',
+      hint = (s) => '<div class="hint">' + s + '</div>',
+      sayBtn = (s) =>
+        btn(
+          '▶ Слушать',
+          "say(decodeURIComponent('" + encodeURIComponent(s).replaceAll("'", '%27') + "'))",
+          'gold',
+        );
+    function full() {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else
+        document.documentElement
+          .requestFullscreen?.()
+          .catch(() => msg('Открой урок в отдельной вкладке.'));
+    }
+    function say(s, v = 0.82) {
+      if (!window.speechSynthesis) return msg('Прочитайте вместе вслух.');
+      speechSynthesis.cancel();
+      let u = new SpeechSynthesisUtterance(s);
+      u.lang = 'en-US';
+      u.rate = v;
+      speechSynthesis.speak(u);
+    }
+    function msg(s, n = 1) {
+      if ($('.coach')) $('.coach').innerHTML = tori(n, '88px') + '<span>' + s + '</span>';
+    }
+    function land() {
+      return (
+        '<div class="land"><svg viewBox="0 0 1100 420" preserveAspectRatio="xMidYMax slice"><circle cx="887" cy="111" r="68" fill="#fff3c9"/><path fill="#dbeeff" d="M0 204Q200 95 460 226T1100 146V420H0"/>' +
+        [30, 115, 200, 880, 995, 1080]
+          .map(
+            (x, i) =>
+              '<g transform="translate(' +
+              x +
+              ' 315) scale(' +
+              [1.2, 0.87, 0.55, 0.72, 1.15, 0.84][i] +
+              ')"><rect x="-10" y="-70" width="20" height="90" fill="#956b6d"/>' +
+              [0, -60, -111]
+                .map(
+                  (y, j) =>
+                    '<g transform="translate(0 ' +
+                    y +
+                    ') scale(' +
+                    (1 - j * 0.17) +
+                    ')"><path fill="#619ba9" d="M0 -155 L-80 -25 Q0 3 80 -25Z"/><path fill="white" d="M0 -165L-70 -55Q-48 -36 -22 -55Q0 -30 20 -55Q50 -37 70 -55Z"/></g>',
+                )
+                .join('') +
+              '</g>',
+          )
+          .join('') +
+        '<path fill="#f1f8ff" d="M0 277 Q222 366 540 310T1100 308V420H0"/><path fill="white" d="M0 360 Q330 300 700 360T1100 325V420H0"/></svg><div class="snow"></div></div>'
+      );
+    }
+    function nav() {
+      $('nav').innerHTML = names
+        .map(
+          (n, i) =>
+            '<button title="' +
+            n +
+            ' · ' +
+            minutes[i] +
+            ' мин" onclick="go(' +
+            i +
+            ')" class="' +
+            (g === i ? 'on' : done.has(i) ? 'done' : '') +
+            '">' +
+            (i + 1) +
+            '</button>',
+        )
+        .join('');
+    }
+    function go(i, j = 0) {
+      clearTimeout(timer);
+      token++;
+      audio.pause();
+      audio.currentTime = 0;
+      window.speechSynthesis?.cancel();
+      g = i;
+      r = j;
+      busy = ok = false;
+      seen.clear();
+      bits = [];
+      opened = [];
+      pairs = 0;
+      nav();
+      window.scrollTo(0, 0);
+      if (g < 0 || g === 10) {
+        main.innerHTML =
+          land() +
+          '<div class="hero">' +
+          tori(g < 0 ? 1 : 2, 'min(42vw,310px)') +
+          '<div class="tag">' +
+          (g < 0 ? 'Winter • 2 класс • 30 минут' : 'Пройдено ' + done.size + ' из 10') +
+          '</div><h1>' +
+          (g < 0 ? 'Tori’s <em>Cozy Day</em>' : '<em>Well done!</em>') +
+          '</h1><p>' +
+          (g < 0 ? 'За окном снег. А что у Тори на обед?' : 'How are you now?') +
+          '</p>' +
+          btn(
+            g < 0 ? 'Играть!' : 'Ещё раз',
+            g < 0 ? 'go(0)' : 'passed.clear();done.clear();go(0)',
+            'primary',
+          ) +
+          '</div>';
+        $('footer').innerHTML = '';
+        return;
+      }
+      let body = '',
+        tip = '',
+        a = '',
+        k = order[r],
+        five = [3, 4, 6, 7, 8].includes(g);
+      if (g === 0) {
+        a = 'Как ты себя чувствуешь? Выбери и скажи вслух.';
+        body =
+          row(tori(1, 'min(34vw,220px)') + line('How are you?') + sayBtn('How are you?')) +
+          row(
+            moods
+              .map((m, i) =>
+                btn(
+                  '<span class="face">' +
+                    ['😊', '😴', '🙂', '😋', '😔', '😄'][i] +
+                    '</span>I’m ' +
+                    m +
+                    '.',
+                  'feel(this,' + i + ')',
+                ),
+              )
+              .join(''),
+          );
+        tip = 'А теперь спроси меня!';
+      }
+      if (g === 1) {
+        a = 'Нажми на фото, послушай и повтори. Что ты любишь?';
+        body =
+          '<div class="grid">' +
+          food
+            .map((w, i) =>
+              btn(pic(i) + w + '<small>' + ru[i] + '</small>', 'word(this,' + i + ')', 'card'),
+            )
+            .join('') +
+          '</div>';
+        tip = 'I like pasta. And you?';
+      }
+      if (g === 2) {
+        a = 'Раунд ' + (r + 1) + ' из 2. Открой две карточки. Найди слово и его фото.';
+        let ids = r ? [0, 1, 5, 6, 7] : [0, 1, 2, 3, 4];
+        cards = mix([...ids, ...ids.map((x) => x + 10)]);
+        body =
+          '<div class="grid deck">' +
+          cards
+            .map((v, i) =>
+              btn(
+                '<span><span class="side"><b>' +
+                  (i + 1) +
+                  '</b>❄</span><span class="side front">' +
+                  (v < 10 ? pic(v) : food[v - 10]) +
+                  '</span></span>',
+                'flip(this,' + i + ')',
+                'flip',
+              ),
+            )
+            .join('') +
+          '</div>';
+        body += btn(soundOn ? 'Звук включён' : 'Без звука', 'toggleSound(this)', 'plain');
+        tip = 'Найдено пар • 0 из 5';
+      }
+      if (g === 3) {
+        a = 'Вставь слово и прочитай предложение.';
+        body =
+          hint(
+            'I <em>am</em>　•　he, she, it <em>is</em>　•　you, we, they <em>are</em><br>Один предмет — is. Несколько — are.',
+          ) +
+          ([null, 0, 5, null, 1][r] === null ? tori(1, '154px') : pic([0, 0, 5, 0, 1][r])) +
+          line(be[r][0].replace('_', '<em>___</em>')) +
+          choices(['am', 'is', 'are']);
+        tip = 'Кто или что стоит перед пропуском?';
+      }
+      if (g === 4) {
+        a = 'Выбери сугроб. Помоги Тори добраться домой!';
+        body =
+          hint(
+            'Для одного предмета слушай первый звук. Согласный — <em>a</em> cat, гласный — <em>an</em> egg.',
+          ) +
+          '<div class="hill">' +
+          land() +
+          '<div style="position:relative;margin:12px auto;width:fit-content">' +
+          btn('▶ ___ ' + food[jumps[r]], 'say(food[jumps[r]])', 'gold') +
+          '</div><div class="drift start"></div>' +
+          ['a', 'an'].map((x, i) => btn(x, 'jump(this,' + i + ')', 'drift')).join('') +
+          '<div id="jump">' +
+          tori(1, 'min(34vw,195px)') +
+          '</div></div>';
+        tip = 'Нажми на a или an. Можно и стрелками ← →.';
+      }
+      if (g === 5) {
+        a = 'Где красный мяч? Нажми на каждую картинку и повтори.';
+        body =
+          row(
+            prep
+              .map((w, i) =>
+                btn(
+                  diagram(i) + w + '<small>' + tr[i] + '</small>',
+                  'rule(this,' + i + ')',
+                  'rule',
+                ),
+              )
+              .join(''),
+          ) +
+          hint(
+            '<em>There is</em> a ball on the box.　На коробке один мяч.<br><em>There are</em> two balls in the box.　В коробке два мяча.',
+          );
+        tip = 'There is — один. There are — несколько.';
+      }
+      if (g === 6 || g === 7) {
+        if (g === 7) k = r;
+        a =
+          g === 6
+            ? 'Найди на картинке и выбери предлог. Нажми на кухню, чтобы увеличить.'
+            : 'Собери фразу по картинке. Нажимай на части по порядку.';
+        body =
+          '<div class="split"><img class="kitchen" src="' +
+          'kitchen.webp' +
+          '" alt="Кухня Тори"><section>' +
+          (g === 6
+            ? line('Where is the ' + ask[k] + '?') +
+              sayBtn('Where is the ' + ask[k] + '?') +
+              hint('The ' + ask[k] + ' is ___ ' + place[k] + '.') +
+              choices(prep)
+            : line('___') +
+              row(
+                mix([0, 1, 2, 3])
+                  .map((i) => btn(parts()[i], 'build(this,' + i + ')'))
+                  .join(''),
+                'opts',
+              ) +
+              btn('↶ Сначала', 'go(g,r)', 'plain')) +
+          '</section></div>';
+        tip = g === 6 ? 'Посмотри внимательно!' : 'Начни с There is.';
+      }
+      if (g === 8) {
+        a = 'Прочитай историю. Выбери Yes, если фраза в задании верна, или No, если нет.';
+        body =
+          '<div class="split"><div class="story">' +
+          story.map((s, i) => '<span onclick="say(story[' + i + '])">' + s + '</span>').join('') +
+          sayBtn(story.join(' ')) +
+          '</div><section>' +
+          row('<div style="width:100px">' + art('dog') + '</div>') +
+          line(quiz[r][0]) +
+          choices(['Yes', 'No']) +
+          '</section></div>';
+        tip = 'Нажми на строчку, чтобы её услышать.';
+      }
+      if (g === 9) {
+        a = 'Три скороговорки. Послушай каждую, затем повтори под музыку.';
+        body =
+          chants
+            .map((s, i) =>
+              btn(
+                pic([0, 1, 4][i]) + '<span>' + s + '<small>▶ Слушать</small></span>',
+                'chant(this,' + i + ')',
+                'chant',
+              ),
+            )
+            .join('') +
+          row(
+            btn('Медленно', 'speed=.63;mark(this)', 'mode') +
+              btn('Обычно', 'speed=.87;mark(this)', 'mode lit') +
+              btn('Быстро', 'speed=1.09;mark(this)', 'mode') +
+              btn('♫ Музыка', 'music(this)', 'gold music'),
+          );
+        tip = 'Хлопай в ладоши в такт и повторяй!';
+      }
+      main.innerHTML =
+        '<div class="tag">' +
+        (g + 1) +
+        ' / 10　•　' +
+        minutes[g] +
+        ' мин' +
+        (five ? '　•　' + (r + 1) + ' из 5' : '') +
+        '</div><h1>' +
+        names[g] +
+        '</h1><p>' +
+        a +
+        '</p>' +
+        body +
+        '<div class="coach" aria-live="polite"></div>';
+      msg(tip);
+      foot();
+    }
+    function foot() {
+      $('footer').innerHTML =
+        btn('← Назад', r ? 'go(g,r-1)' : 'go(g-1)') +
+        btn('↻ Повторить', 'go(g,r)', 'plain') +
+        btn(
+          ok ? (g === 9 ? 'Финиш ★' : 'Дальше →') : 'Пропустить →',
+          'next()',
+          ok ? 'primary' : 'plain',
+        );
+    }
+    function more() {
+      return g === 2 ? r === 0 : [3, 4, 6, 7, 8].includes(g) && r < 4;
+    }
+    function next() {
+      if (!busy) more() ? go(g, r + 1) : go(g + 1);
+    }
+    let passed = new Set();
+    function win(s, voice = true) {
+      ok = true;
+      passed.add(g + '-' + r);
+      let count = g === 2 ? 2 : [3, 4, 6, 7, 8].includes(g) ? 5 : 1;
+      if (Array.from({ length: count }, (_, i) => passed.has(g + '-' + i)).every(Boolean))
+        done.add(g);
+      nav();
+      foot();
+      msg('★ ' + s, 2);
+      if (voice) say(s);
+    }
+    function choices(arr) {
+      return row(arr.map((s, i) => btn(s, 'pick(this,' + i + ')')).join(''), 'opts');
+    }
+    function feel(el, i) {
+      document.querySelectorAll('.yes').forEach((e) => e.classList.remove('yes'));
+      el.classList.add('yes');
+      win('I’m ' + moods[i] + '.');
+    }
+    function word(el, i) {
+      seen.add(i);
+      el.classList.add('yes');
+      say(food[i]);
+      if (seen.size === 8) win('Great! I like pancakes!', false);
+      else msg(food[i] + ' • ' + seen.size + ' / 8');
+    }
+    function toggleSound(button) {
+      soundOn = !soundOn;
+      paper.pause();
+      button.textContent = soundOn ? 'Звук включён' : 'Без звука';
+    }
+    function flip(el, i) {
+      if (busy || el.classList.contains('up')) return;
+      el.classList.add('up');
+      let n = cards[i] % 10;
+      if (soundOn) {
+        paper.currentTime = 0;
+        paper.play().catch(() => {});
+      }
+      opened.push([el, n]);
+      if (opened.length === 2) {
+        busy = true;
+        let [[x, m], [y]] = opened;
+        timer = setTimeout(
+          () => {
+            if (m === n) {
+              x.classList.add('pair');
+              y.classList.add('pair');
+              if (++pairs === 5) win('Great job!', false);
+              else msg('Верно! Пар найдено ' + pairs + ' из 5.', 2);
+            } else {
+              x.classList.remove('up');
+              y.classList.remove('up');
+              msg('Попробуй другую пару.', 3);
+            }
+            opened = [];
+            if (m === n) busy = false;
+            else timer = setTimeout(() => (busy = false), 400);
+          },
+          m === n ? 430 : 1550,
+        );
+      }
+    }
+
+    function miss(el, s) {
+      el.classList.remove('no');
+      void el.offsetWidth;
+      el.classList.add('no');
+      msg(s, 3);
+    }
+    function pick(el, i) {
+      if (ok) return;
+      let k = order[r],
+        correct = g === 3 ? el.textContent === be[r][1] : g === 6 ? i === k : i === 1 - quiz[r][1];
+      if (!correct)
+        return miss(
+          el,
+          g === 3
+            ? [
+                'После I нужна особая форма.',
+                'Soup — как it.',
+                'Pancakes — их много.',
+                'Вспомни You и We.',
+                'Pasta — как it.',
+              ][r]
+            : g === 6
+              ? [
+                  'Видна только мордочка из коробки.',
+                  'Миска стоит на столе.',
+                  'Посмотри вниз, под стол.',
+                  'Мяч рядом с холодильником.',
+                  'Чашки с двух сторон.',
+                ][k]
+              : 'Прочитай историю ещё раз.',
+        );
+      el.classList.add('yes');
+      let s =
+        g === 3
+          ? be[r][0].replace('_', be[r][1])
+          : g === 6
+            ? 'The ' + ask[k] + ' is ' + prep[k] + ' ' + place[k] + '.'
+            : [
+                'No, it is cold.',
+                'Yes, Tori is hungry.',
+                'Yes, it is on a plate.',
+                'No, Max is a dog.',
+                'Yes, it is on his nose!',
+              ][r];
+      if (g === 3) $('.line').textContent = s;
+      if (g === 6) $('.hint').textContent = s;
+      win(s);
+    }
+    async function jump(el, i) {
+      if (busy || ok) return;
+      busy = true;
+      let id = token,
+        node = $('#jump'),
+        x = el.offsetLeft + el.offsetWidth / 2 - node.offsetLeft,
+        y = -$('.hill').offsetHeight * 0.15,
+        right = i === Number([3, 6, 7].includes(jumps[r]));
+      node.innerHTML = tori(2, 'min(34vw,195px)');
+      let frames = [
+        {},
+        { transform: 'translate(' + x * 0.5 + 'px,-105px) rotate(10deg)' },
+        { transform: 'translate(' + x + 'px,' + y + 'px)' },
+      ];
+      if (!right) frames.push({ transform: 'translate(' + x + 'px,240px) rotate(110deg)' });
+      let anim = node.animate(frames, { duration: right ? 680 : 990, fill: 'forwards' });
+      if (!right)
+        el.animate(
+          [
+            { opacity: 1, offset: 0.6 },
+            { opacity: 0, transform: 'translateY(120px)' },
+          ],
+          { duration: 990 },
+        );
+      await anim.finished;
+      if (token !== id) return;
+      busy = false;
+      if (right) {
+        el.classList.add('yes');
+        node.innerHTML = tori(1, 'min(34vw,195px)');
+        win(['a', 'an'][i] + ' ' + food[jumps[r]] + '!');
+      } else {
+        anim.cancel();
+        node.innerHTML = tori(3, 'min(34vw,195px)');
+        msg('Плюх! Послушай первый звук и прыгни ещё раз.', 3);
+        say(food[jumps[r]]);
+      }
+    }
+    function diagram(i) {
+      let box = (x) =>
+        '<rect x="' +
+        x +
+        '" y="46" width="46" height="32" rx="4" fill="#ecac6c" stroke="#985e42" stroke-width="3"/><path d="M' +
+        (x + 2) +
+        ' 56h42" stroke="#985e42" stroke-width="2"/>';
+      return (
+        '<svg viewBox="0 0 160 110">' +
+        (i === 4 ? box(9) + box(105) : box(i === 3 ? 34 : 57)) +
+        '<circle cx="' +
+        (i === 3 ? 102 : 80) +
+        '" cy="' +
+        [45, 33, 93, 65, 65][i] +
+        '" r="12" fill="#fa535f" stroke="#b53a44" stroke-width="2"/>' +
+        (i === 0 ? box(57) : '') +
+        '</svg>'
+      );
+    }
+    function rule(el, i) {
+      seen.add(i);
+      el.classList.add('yes');
+      let s = 'The ball is ' + prep[i] + ' the box' + (i === 4 ? 'es.' : '.');
+      if (seen.size === 5) win(s);
+      else {
+        say(s);
+        msg(s);
+      }
+    }
+    function parts() {
+      return ['There is', obj[r], prep[r], place[r] + '.'];
+    }
+    function build(el, i) {
+      if (ok) return;
+      if (i !== bits.length)
+        return miss(
+          el,
+          ['Сначала There is.', 'Кто или что?', 'А где? Выбери предлог.', 'Закончи фразу.'][
+            bits.length
+          ],
+        );
+      el.disabled = true;
+      el.className = 'yes';
+      bits.push(parts()[i]);
+      $('.line').textContent = bits.join(' ') + (i === 3 ? '' : ' …');
+      if (i === 3) win(bits.join(' '));
+      else {
+        say(parts()[i]);
+        msg(['Кто или что?', 'Где?', 'Закончи фразу.'][i]);
+      }
+    }
+    let speed = 0.87;
+    function mark(el) {
+      document.querySelectorAll('.mode').forEach((e) => e.classList.toggle('lit', e === el));
+    }
+    function chant(el, i) {
+      seen.add(i);
+      el.classList.add('yes');
+      if (seen.size === 3) win('Well done!', false);
+      say(chants[i], speed);
+    }
+    function music(el) {
+      if (audio.paused) {
+        audio.currentTime = 0;
+        audio.volume = 0.19;
+        audio.play();
+        el.textContent = '■ Стоп';
+        audio.onended = () => (el.textContent = '♫ Музыка');
+      } else {
+        audio.pause();
+        el.textContent = '♫ Музыка';
+      }
+    }
+    document.onkeydown = (e) => {
+      if (g === 4 && ['ArrowLeft', 'ArrowRight'].includes(e.key))
+        document.querySelectorAll('button.drift')[+(e.key === 'ArrowRight')].click();
+    };
+    $('.brand').onclick = () => go(-1);
+    go(-1);
+  </script>
+</html>

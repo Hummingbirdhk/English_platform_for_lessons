@@ -1,0 +1,14 @@
+{
+  "id": "tori-cozy-day",
+  "title": "Уютный день с Тори · Tori’s Cozy Day",
+  "level": "A1",
+  "topic": "2 класс · 30 минут. Найди пары с едой, прыгай по сугробам a/an и отыщи питомцев на кухне. Повторяем am, is, are и собираем фразы с предлогами места.",
+  "sections": [
+    {
+      "id": "cozy-day",
+      "type": "embed",
+      "src": "./interactive/tori-cozy-day/index.html",
+      "title": "Tori’s Cozy Day"
+    }
+  ]
+}
