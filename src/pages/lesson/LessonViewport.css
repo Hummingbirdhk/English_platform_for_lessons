@@ -24,6 +24,10 @@
 .lesson-viewport-tools button:hover {
   background: #dadaff;
 }
+/* Let the header scroll away so it cannot cover controls inside the lesson frame. */
+.app-shell:has(.lesson-viewport[data-embedded='true']) .app-header {
+  position: relative;
+}
 html:has(.lesson-viewport[data-expanded='true']) {
   overflow: hidden;
 }
