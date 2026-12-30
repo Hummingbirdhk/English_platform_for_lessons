@@ -31,3 +31,26 @@ test('Vlog Club opens from lessons, checks sentences and retains work', async ({
   await lesson.locator('nav button').nth(1).click();
   await expect(lesson.locator('#result')).toContainText('1 / 10');
 });
+
+test('Scrolling an embedded lesson keeps its visible area clear of the header', async ({
+  page,
+}) => {
+  await page.goto('#/lesson/vlog-club');
+  const frame = page.locator('iframe[src*="interactive/vlog-club/"]');
+  await expect(frame).toBeVisible();
+
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 640 });
+    await frame.evaluate((el) => el.scrollIntoView({ block: 'end' }));
+    await expect
+      .poll(() =>
+        frame.evaluate((el) => {
+          const rect = el.getBoundingClientRect();
+          return (
+            document.elementFromPoint(rect.left + rect.width / 2, Math.max(rect.top, 0) + 32) === el
+          );
+        }),
+      )
+      .toBe(true);
+  }
+});
